@@ -1,0 +1,29 @@
+<section class="card pad">
+  <h2>Rooms &amp; guests</h2>
+  <div class="rooms-two">
+  {% for r in d.rooms %}
+    <div class="room-box">
+      <div class="row-between"><b>Room {{ r.ROOM_NO }}</b><small class="muted">Deck {{ r.FLOOR }} &middot; {{ r.LOCATION }} &middot; {{ r.TYPE_NAME }}</small></div>
+      {% for g in r.GUESTS %}
+      <div class="row-between guest-line"><span>{{ g.FIRST_NAME }} {{ g.LAST_NAME }}, {{ g.AGE_AT_SAILING }}</span>
+        <small class="muted right">{% if g.PACKAGES %}{{ g.PACKAGES|map(attribute='PACKAGE_NAME')|join(', ') }}{% elif not g.ROOM_CHARGE %}Sails free{% else %}No add-ons{% endif %}</small></div>
+      {% else %}<p class="muted small">No guests assigned</p>{% endfor %}
+    </div>
+  {% endfor %}
+  </div>
+</section>
+<section class="card pad">
+  <h2>Fare breakdown</h2>
+  <table class="tbl">
+    <thead><tr><th>Item</th><th>Charged as</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+    {% for r in d.rooms %}
+      <tr><td>Room {{ r.ROOM_NO }}</td><td class="muted">{{ r.RATE|money }} &times; {{ d.trip.NIGHTS }} nights &times; {{ r.PAYING }} guest{{ 's' if r.PAYING != 1 }}{% if r.FREE %} (+{{ r.FREE }} free){% endif %}</td><td class="num">{{ r.CHARGE|money }}</td></tr>
+    {% endfor %}
+    {% for p in d.package_lines %}
+      <tr><td>{{ p.NAME }}</td><td class="muted">{% if p.BASIS == 'Per Night' %}{{ p.PRICE|money }} &times; {{ p.NIGHTS }} nights{% else %}{{ p.PRICE|money }} per trip{% endif %} &times; {{ p.COUNT }} guest{{ 's' if p.COUNT != 1 }}</td><td class="num">{{ p.AMOUNT|money }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th colspan="2">Total amount</th><th class="num">{{ d.bal.BILLED|money }}</th></tr></tfoot>
+  </table>
+</section>

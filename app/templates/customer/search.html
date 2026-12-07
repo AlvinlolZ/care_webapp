@@ -1,0 +1,68 @@
+{% extends "customer/base.html" %}
+{% block title %}Find a cruise · CARE Cruise{% endblock %}
+{% block content %}
+<div class="hero-band"></div>
+<div class="wrap lift">
+  <form class="card search-card" method="get" action="/">
+    <div class="search-top">
+      <div class="radios" role="radiogroup" aria-label="Trip type">
+        {% for val, label in [('round','Round trip'),('oneway','One way'),('any','Any')] %}
+        <label class="radio {{ 'on' if q.kind == val }}"><input type="radio" name="kind" value="{{ val }}" {{ 'checked' if q.kind == val }}> {{ label }}</label>
+        {% endfor %}
+      </div>
+      <span class="muted small">Guests under age 5 use a bed but are not charged room fare</span>
+    </div>
+    <div class="search-grid">
+      <label class="sfield"><span>Sailing from</span>
+        <select name="frm"><option value="">Any port</option>
+          {% for p in ports %}<option value="{{ p.PORT_ID }}" {{ 'selected' if q.frm == p.PORT_ID }}>{{ p.CITY }}</option>{% endfor %}
+        </select><small>Port catalog</small></label>
+      <label class="sfield"><span>Sailing to</span>
+        <select name="to"><option value="">Any port</option>
+          {% for p in ports %}<option value="{{ p.PORT_ID }}" {{ 'selected' if q.to == p.PORT_ID }}>{{ p.CITY }}</option>{% endfor %}
+        </select><small>Port catalog</small></label>
+      <label class="sfield hl"><span>Departure month</span>
+        <select name="month"><option value="">Any month</option>
+          {% for key, label in months %}<option value="{{ key }}" {{ 'selected' if q.month == key }}>{{ label }}</option>{% endfor %}
+        </select><small>{{ trips|length }} sailing{{ '' if trips|length == 1 else 's' }} match</small></label>
+      <div class="sfield guests"><span>Guests</span>
+        <label class="gline">Adults <input type="number" name="adults" min="1" max="8" value="{{ q.adults }}"></label>
+        <label class="gline">Children <input type="number" name="children" min="0" max="8" value="{{ q.children }}"></label>
+      </div>
+    </div>
+    <div class="center"><button class="btn btn-primary">&#128269; Search {{ q.adults + q.children }} guests</button></div>
+  </form>
+
+  <section class="card list-card">
+    <div class="list-head">
+      <h2>Upcoming sailings</h2>
+      <nav class="tabs">
+        <a href="/?adults={{ q.adults }}&amp;children={{ q.children }}" class="{{ 'on' if not q.frm }}">All ports</a>
+        {% for p in start_ports %}<a href="/?frm={{ p.PORT_ID }}&amp;adults={{ q.adults }}&amp;children={{ q.children }}" class="{{ 'on' if q.frm == p.PORT_ID }}">From {{ p.CITY }}</a>{% endfor %}
+      </nav>
+      <span class="muted small">{{ trips|length }} sailings found</span>
+    </div>
+    {% for t in trips %}
+    <article class="trip-row">
+      <div class="trip-badge"><small>TRIP #{{ loop.index }}</small><b>{{ t.NIGHTS }}</b><small>nights</small></div>
+      <div class="trip-main">
+        <h3>{{ t.START_CITY }} <span class="arrow">&rarr;</span> {{ t.END_CITY }}</h3>
+        <p class="muted">{{ t.START_TIME|d }} &ndash; {{ t.END_TIME|d }} &middot; Trip {{ t.TRIP_ID }}</p>
+        <p class="chips">{% for s in t.STOP_LIST %}<span class="chip">{{ s }}</span>{% endfor %}</p>
+        {% if t.FITS %}<p class="ok small">&#10003; {{ t.ROOMS_LEFT }} staterooms left &middot; sleeps {{ t.BEDS_LEFT }} more guests</p>
+        {% else %}<p class="warn small">Not enough beds left for {{ q.adults + q.children }} guests</p>{% endif %}
+      </div>
+      <div class="trip-price">
+        <small class="muted">Starts from</small>
+        <b>{{ t.MIN_PRICE|money }}</b>
+        <small class="muted">per guest / night</small>
+        {% if t.FITS %}<a class="btn btn-primary btn-sm" href="/sailing/{{ t.TRIP_ID }}?adults={{ q.adults }}&amp;children={{ q.children }}">View sailing</a>
+        {% else %}<span class="btn btn-sm btn-disabled">Sold out</span>{% endif %}
+      </div>
+    </article>
+    {% else %}
+    <p class="empty">No sailings match your search. Try another month or port.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

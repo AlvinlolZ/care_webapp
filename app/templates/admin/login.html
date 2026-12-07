@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff sign in · CARE Admin</title><link rel="stylesheet" href="/static/css/admin.css"></head>
+<body class="login">
+<section class="login-hero">
+  <div class="brand big"><span class="ship" aria-hidden="true">&#9875;</span> care <span>admin</span></div>
+  <div class="mid"><h1>Operations portal</h1><p>Manage sailings, ports, staterooms, rates, packages, venues, guests and payments for the CARE ship.</p></div>
+  <small>Staff access only. Sign-ins are logged.</small>
+</section>
+<section class="login-form">
+  <div class="lcard">
+    <span class="pill right">STAFF</span>
+    <h2>Staff sign in</h2>
+    <p class="muted">Use your CARE staff e-mail.</p>
+    {% if error %}<div class="flash flash-err" role="alert">{{ error }}</div>{% endif %}
+    {% for kind, msg in flashes %}<div class="flash flash-{{ kind }}">{{ msg }}</div>{% endfor %}
+    <form method="post" action="/admin/login">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      <input type="hidden" name="next" value="{{ next }}">
+      <label>STAFF EMAIL<input type="email" name="email" value="{{ email }}" placeholder="name@care.example" maxlength="60" required autofocus></label>
+      <label>PASSWORD<input type="password" name="password" maxlength="72" required></label>
+      <button class="btn btn-primary btn-block">SIGN IN</button>
+    </form>
+  </div>
+</section>
+</body></html>

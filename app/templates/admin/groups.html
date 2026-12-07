@@ -1,0 +1,64 @@
+{% extends "admin/base.html" %}
+{% block title %}Groups &amp; bookings · CARE Admin{% endblock %}
+{% block content %}
+<div class="head"><h1>Groups &amp; bookings</h1>
+  <a class="btn btn-primary" href="/admin/t/groups/new">+ New booking</a></div>
+<form class="filterbar" method="get" action="/admin/groups">
+  <input name="q" value="{{ f.q }}" maxlength="60" placeholder="Search by group ID or guest name...">
+  <label class="inline-label">SAILING
+    <select name="trip" data-autosubmit><option value="">All sailings</option>
+      {% for t in trips %}<option value="{{ t.TRIP_ID }}" {{ 'selected' if f.trip == t.TRIP_ID }}>Trip #{{ t.TRIP_ID }} &mdash; {{ t.START_TIME|d('%d %b %Y') }}</option>{% endfor %}
+    </select></label>
+  <button class="btn btn-outline btn-sm">Search</button>
+</form>
+<section class="card">
+  <table class="tbl">
+    <thead><tr><th>Group ID</th><th>Sailing</th><th>Guests</th><th>Rooms</th><th>Total</th><th>Paid</th><th>Balance</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr class="{{ 'selrow' if r.GROUP_ID == sel }}"><td><b>G-{{ r.GROUP_ID }}</b></td><td>Trip #{{ r.TRIP_ID }}</td><td>{{ r.GUESTS }}</td><td>{{ r.ROOMS }}</td>
+      <td>{{ r.BILLED|money }}</td><td>{{ r.PAID|money }}</td><td class="{{ 'bad' if r.BALANCE > 0 }}">{{ r.BALANCE|money }}</td>
+      <td><a class="caps" href="?{{ {'q': f.q, 'trip': f.trip or '', 'page': page, 'group': r.GROUP_ID}|urlencode }}">View</a></td></tr>
+    {% else %}<tr><td colspan="8" class="muted center">No groups match.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <div class="pager"><span class="muted small">{{ total }} groups &middot; page {{ page }} of {{ pages }}</span>
+    {% if page > 1 %}<a class="btn btn-outline btn-sm" href="?{{ {'q': f.q, 'trip': f.trip or '', 'page': page - 1}|urlencode }}">Previous</a>{% endif %}
+    {% if page < pages %}<a class="btn btn-outline btn-sm" href="?{{ {'q': f.q, 'trip': f.trip or '', 'page': page + 1}|urlencode }}">Next</a>{% endif %}</div>
+</section>
+
+{% if d %}{% set b = d.bal %}
+<section class="card pad">
+  <div class="card-h flat">
+    <div><h2>Selected booking: G-{{ b.GROUP_ID }} {% if b.BILLED - b.PAID <= 0 %}<span class="tag green">&#10003; Paid</span>{% else %}<span class="tag amber">Balance due</span>{% endif %}</h2>
+      <p class="muted">{{ d.trip.START_PORT }} {{ 'round trip' if d.trip.START_PORT_ID == d.trip.END_PORT_ID else '→ ' ~ d.trip.END_PORT }} &mdash; Trip #{{ d.trip.TRIP_ID }} &middot; {{ d.trip.START_TIME|d('%d %b %Y') }}
+      &middot; {% if booker %}booked online by {{ booker.DISPLAY_NAME }} ({{ booker.EMAIL }}){% else %}booked by staff{% endif %}</p></div>
+    <div class="row">
+      <a class="btn btn-outline btn-sm" href="/admin/t/bookings?f={{ b.GROUP_ID }}">Edit booking</a>
+      <a class="btn btn-outline btn-sm" href="/admin/t/guests?f={{ b.GROUP_ID }}">Manage room assignments</a>
+      <a class="btn btn-primary btn-sm" href="/admin/t/payments?f={{ b.GROUP_ID }}">View payments</a>
+    </div>
+  </div>
+  <div class="grid-2-1">
+    <div>
+      <h3>Room assignments</h3>
+      <div class="roomcards">
+      {% for r in d.rooms %}
+        <div class="roomcard"><div class="rc-h">&#9707; Room {{ r.ROOM_NO }} <small class="muted">{{ r.TYPE_NAME }} &middot; booking {{ r.BOOKING_ID }}</small></div>
+          {% for g in r.GUESTS %}
+          <div class="rc-g"><a href="/admin/t/passengers/edit?PASSENGER_ID={{ g.PASSENGER_ID }}"><b>{{ g.FIRST_NAME }} {{ g.LAST_NAME }}</b></a> <small class="muted">age {{ g.AGE_AT_SAILING }}</small>
+            <span class="chip">{% if g.PACKAGES %}{{ g.PACKAGES|map(attribute='PACKAGE_NAME')|join(', ') }}{% elif not g.ROOM_CHARGE %}Under 5, room fare waived{% else %}No packages{% endif %}</span></div>
+          {% else %}<p class="muted small">No guests assigned</p>{% endfor %}
+        </div>
+      {% endfor %}
+      </div>
+    </div>
+    <div>
+      <h3>Financial summary</h3>
+      <div class="fin"><div><span>Total</span><b>{{ b.BILLED|money }}</b></div><div><span>Paid</span><b>{{ b.PAID|money }}</b></div>
+        <div class="hl"><span>Balance</span><b>{{ (b.BILLED - b.PAID)|money }}</b></div></div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

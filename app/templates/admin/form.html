@@ -1,0 +1,44 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'New' if mode == 'new' else 'Edit' }} {{ e.title }} · CARE Admin{% endblock %}
+{% block content %}
+<div class="head"><div><a class="small" href="/admin/t/{{ key }}">&lsaquo; {{ e.title }}</a>
+  <h1>{{ 'New record' if mode == 'new' else 'Edit record' }} <small class="muted">{{ e.table }}</small></h1>
+  {% if mode == 'edit' %}<p class="muted">Key: {% for c, v in pk.items() %}{{ c }} = {{ v }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+  {% if e.intro %}<p class="muted">{{ e.intro }}</p>{% endif %}</div></div>
+{% if error %}<div class="flash flash-err" role="alert">{{ error }}</div>{% endif %}
+<form class="card pad formgrid" method="post" action="/admin/t/{{ key }}/{{ 'new' if mode == 'new' else 'edit' }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+  {% for c, v in pk.items() %}<input type="hidden" name="pk_{{ c }}" value="{{ v }}">{% endfor %}
+  {% for f in e.fields %}
+    {% set is_pk = f.col in e.pk %}
+    {% if mode == 'new' and f.create is defined and not f.create %}{% continue %}{% endif %}
+    {% set raw = values.get(f.col) %}
+    {% if raw is none %}{% set val = '' %}
+    {% elif f.kind == 'datetime' and raw.strftime is defined %}{% set val = raw.strftime('%Y-%m-%dT%H:%M') %}
+    {% elif f.kind == 'time' %}{% set val = raw|hhmm %}
+    {% else %}{% set val = raw|string %}{% endif %}
+    <label>{{ f.label }}{% if not f.required %} <em>(optional)</em>{% endif %}
+    {% if mode == 'edit' and is_pk %}
+      <input value="{{ val }}" disabled>
+    {% elif f.kind in ('fk',) %}
+      <select name="{{ f.col }}" {{ 'required' if f.required }}>
+        {% if not f.required %}<option value="">&mdash; none &mdash;</option>{% endif %}
+        {% for o in opts[f.col] %}<option value="{{ o.V }}" {{ 'selected' if o.V|string == val }}>{{ o.L }}</option>{% endfor %}
+      </select>
+    {% elif f.kind == 'choice' %}
+      <select name="{{ f.col }}" {{ 'required' if f.required }}>
+        {% if not f.required %}<option value=""></option>{% endif %}
+        {% for o in f.choices %}<option {{ 'selected' if o == val or (val.endswith('.0') and o == val[:-2]) }}>{{ o }}</option>{% endfor %}
+      </select>
+    {% else %}
+      <input name="{{ f.col }}" value="{{ val }}"
+        type="{{ {'int':'number','dec':'number','date':'date','datetime':'datetime-local','time':'time','email':'email'}.get(f.kind, 'text') }}"
+        {% if f.kind == 'dec' %}step="0.01"{% endif %}{% if f.lo is defined %} min="{{ f.lo }}"{% endif %}{% if f.hi is defined %} max="{{ f.hi }}"{% endif %}
+        {% if f.max is defined %} maxlength="{{ f.max }}"{% endif %} {{ 'required' if f.required }}>
+    {% endif %}
+    </label>
+  {% endfor %}
+  <div class="formactions"><button class="btn btn-primary">{{ 'Create' if mode == 'new' else 'Save changes' }}</button>
+    <a class="btn btn-outline" href="/admin/t/{{ key }}">Cancel</a></div>
+</form>
+{% endblock %}

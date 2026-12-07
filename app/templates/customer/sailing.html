@@ -1,0 +1,92 @@
+{% extends "customer/base.html" %}
+{% block title %}Trip {{ t.TRIP_ID }} · CARE Cruise{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <div class="row-between">
+    <a class="back" href="/?adults={{ base.adults }}&amp;children={{ base.children }}">&lsaquo; Modify search</a>
+    <span class="muted small">{{ t.START_CITY }} &rarr; {{ t.END_CITY }} &middot; {{ t.START_TIME|d }} &middot; {{ guests }} guests</span>
+  </div>
+
+  <section class="card pad">
+    <div class="row-between">
+      <div>
+        <span class="tag dark">Trip {{ t.TRIP_ID }}</span> <span class="tag green">Under 5 room fare free</span>
+        <h1 class="h1">{{ t.START_CITY }} {{ 'Round Trip' if t.START_PORT_ID == t.END_PORT_ID else '→ ' ~ t.END_CITY }} &middot; {{ t.NIGHTS }} Nights</h1>
+        <p class="muted">Departs {{ t.START_TIME|d('%b %-d, %Y at %-I:%M %p') }} &middot; Returns {{ t.END_TIME|d('%b %-d, %Y at %-I:%M %p') }} &middot; {{ stops|length }} numbered stops</p>
+      </div>
+      <div class="price-big"><small class="muted">Starts from</small><b>{{ t.MIN_PRICE|money }}</b><small class="muted">per chargeable guest / night</small></div>
+    </div>
+  </section>
+
+  <section class="card pad">
+    <h2>Itinerary</h2>
+    <ol class="itinerary">
+      <li class="end"><small>DEPARTS &middot; DAY 1</small><b>{{ t.START_CITY }}</b><span>{{ t.START_TIME|d('%a, %b %-d') }}</span><span>Departs {{ t.START_TIME|d('%-I:%M %p') }}</span></li>
+      {% for s in stops %}
+      <li><small>STOP {{ s.STOP_NO }} &middot; DAY {{ (s.ARRIVAL.date() - t.START_TIME.date()).days + 1 }}</small><b>{{ s.CITY }}</b><span>{{ s.ARRIVAL|d('%a, %b %-d') }}</span><span>{{ s.ARRIVAL|d('%-I:%M %p') }} &ndash; {{ s.DEPARTURE|d('%-I:%M %p') }}</span></li>
+      {% endfor %}
+      <li class="end"><small>ARRIVES &middot; DAY {{ t.NIGHTS + 1 }}</small><b>{{ t.END_CITY }}</b><span>{{ t.END_TIME|d('%a, %b %-d') }}</span><span>Arrives {{ t.END_TIME|d('%-I:%M %p') }}</span></li>
+    </ol>
+    <div class="infobar">
+      <span>Embarkation port: <b>{{ t.START_PORT }}</b><br><small class="muted">{{ t.START_STREET }}, {{ t.START_CITY }}</small></span>
+      <span>Nearest airport: <b>{{ t.START_AIRPORT }}</b></span>
+      <span>Parking capacity: <b>{{ t.START_PARKING }} spaces</b></span>
+    </div>
+  </section>
+
+  <div class="row-between"><h2>Choose a stateroom type</h2><span class="muted small">Rate per chargeable guest / night by location</span></div>
+  {% for g in grid %}
+  <div class="card type-row {{ 'sel' if g.TYPE_ID == type_id }}">
+    <div class="type-info">
+      <b>{{ g.TYPE_NAME }}</b>
+      <p class="chips small">
+        <span class="chip ghost">{{ g.SIZE }} sq ft</span><span class="chip ghost">{{ g.BEDS }} beds</span>
+        <span class="chip ghost">{{ g.BATHS|float|round(1)|string|replace('.0','') }} bath</span><span class="chip ghost">{{ g.BALCONIES }} balconies</span>
+        <span class="chip ghost">Capacity {{ g.BEDS }}</span>
+      </p>
+    </div>
+    <div class="rates">
+      {% for loc in ['Forward','Aft','Left','Right'] %}<div class="rate"><small>{{ loc }}</small><b>{{ g.PRICES.get(loc)|money }}</b></div>{% endfor %}
+    </div>
+    {% if g.TYPE_ID == type_id %}<span class="btn btn-primary btn-sm">Selected</span>
+    {% else %}<a class="btn btn-outline btn-sm" href="?adults={{ base.adults }}&amp;children={{ base.children }}&amp;rooms={{ base.rooms }}&amp;type={{ g.TYPE_ID }}#rooms">Select</a>{% endif %}
+  </div>
+  {% endfor %}
+
+  <section class="card pad" id="rooms">
+    <div class="row-between">
+      <div><p class="eyebrow">TRIP-SPECIFIC INVENTORY</p>
+      <h2>Pick your rooms &middot; {% for g in grid if g.TYPE_ID == type_id %}{{ g.TYPE_NAME }}{% endfor %}</h2></div>
+      <span class="muted small">Select enough beds for all {{ guests }} guests</span>
+    </div>
+    <div class="room-grid">
+      {% for r in type_rooms %}
+        {% if r.IS_FREE %}
+        <a class="room {{ 'picked' if r.ROOM_NO in selected_ids }}" href="?adults={{ base.adults }}&amp;children={{ base.children }}&amp;type={{ type_id }}&amp;rooms={{ r.TOGGLE }}#rooms">
+          <b>Room {{ r.ROOM_NO }}</b><span class="muted">Deck {{ r.FLOOR }} &middot; {{ r.LOCATION }}</span>
+          <span><b>{{ r.PRICE|money }}</b> / chargeable guest / night</span>
+          <span class="row-between"><b>Sleeps {{ r.BEDS }}</b><span class="{{ 'blue' if r.ROOM_NO in selected_ids else 'ok' }}">{{ 'Selected ✓' if r.ROOM_NO in selected_ids else 'Available' }}</span></span>
+        </a>
+        {% else %}
+        <div class="room taken"><b>Room {{ r.ROOM_NO }}</b><span>Deck {{ r.FLOOR }} &middot; {{ r.LOCATION }}</span>
+          <span><b>{{ r.PRICE|money }}</b> / chargeable guest / night</span>
+          <span class="row-between"><b>Sleeps {{ r.BEDS }}</b><span>Reserved</span></span></div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="card sticky-sum">
+    <div>
+      <small class="muted">Selected staterooms</small>
+      {% if selected %}
+        <b>{% for r in selected %}Room {{ r.ROOM_NO }} ({{ r.TYPE_NAME }}){{ ', ' if not loop.last }}{% endfor %}</b>
+      {% else %}<b>No rooms selected</b>{% endif %}
+      <small class="{{ 'ok' if capacity >= guests else 'warn' }}">{{ [capacity, guests]|min }} of {{ guests }} guest spaces covered{% if selected|length > guests %} &middot; more rooms than guests{% endif %}</small>
+    </div>
+    {% if ready %}
+    <a class="btn btn-primary" href="/book/{{ t.TRIP_ID }}?adults={{ base.adults }}&amp;children={{ base.children }}&amp;rooms={{ base.rooms }}">Continue to review &rsaquo;</a>
+    {% else %}<span class="btn btn-disabled">Continue to review &rsaquo;</span>{% endif %}
+  </div>
+</div>
+{% endblock %}

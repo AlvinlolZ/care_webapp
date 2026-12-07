@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block title %}Search · CARE Admin{% endblock %}
+{% block content %}
+<div class="head"><h1>Search results {% if q %}for &ldquo;{{ q }}&rdquo;{% endif %}</h1></div>
+<div class="grid-3">
+  <section class="card pad"><h3>Passengers ({{ res.passengers|length }})</h3>
+    {% for p in res.passengers %}<p><a href="/admin/t/passengers/edit?PASSENGER_ID={{ p.PASSENGER_ID }}">{{ p.PASSENGER_ID }} &middot; {{ p.FIRST_NAME }} {{ p.LAST_NAME }}</a><br><small class="muted">{{ p.EMAIL }}</small></p>{% else %}<p class="muted">None</p>{% endfor %}</section>
+  <section class="card pad"><h3>Travel groups ({{ res.groups|length }})</h3>
+    {% for g in res.groups %}<p><a href="/admin/groups?group={{ g.GROUP_ID }}">G-{{ g.GROUP_ID }}</a> &middot; Trip {{ g.TRIP_ID }} &middot; {{ g.GUESTS }} guests</p>{% else %}<p class="muted">None</p>{% endfor %}</section>
+  <section class="card pad"><h3>Trips ({{ res.trips|length }})</h3>
+    {% for t in res.trips %}<p><a href="/admin/t/trips/edit?TRIP_ID={{ t.TRIP_ID }}">Trip {{ t.TRIP_ID }}</a> &middot; {{ t.S }} &rarr; {{ t.E }} &middot; {{ t.START_TIME|d('%d %b %Y') }}</p>{% else %}<p class="muted">None</p>{% endfor %}</section>
+</div>
+{% endblock %}

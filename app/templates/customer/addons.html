@@ -1,0 +1,40 @@
+{% extends "customer/base.html" %}
+{% block title %}Edit guests &amp; add-ons · CARE Cruise{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <a class="back" href="/trips?group={{ d.bal.GROUP_ID }}">&lsaquo; Back to My Trips</a>
+  <section class="banner">
+    <p class="eyebrow light">TRAVEL GROUP {{ d.bal.GROUP_ID }} &middot; GUESTS &amp; ADD-ONS</p>
+    <h1>Edit guests &amp; add-ons</h1>
+    <p>Trip {{ d.trip.TRIP_ID }} &middot; {{ d.trip.START_TIME|d }} &middot; {{ d.trip.NIGHTS }} nights</p>
+  </section>
+  {% if error %}<div class="flash flash-err" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/trips/{{ d.bal.GROUP_ID }}/addons">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+    {% for g in d.guests %}
+    {% set pre = 'g' ~ g.PASSENGER_ID ~ '_' %}
+    {% set have = g.PACKAGES|map(attribute='PACKAGE_ID')|list %}
+    <fieldset class="card pad guest">
+      <p class="eyebrow">ROOM {{ g.ROOM_NO }} &middot; GUEST</p>
+      <div class="grid3">
+        <label>First name<input name="{{ pre }}first_name" value="{{ g.FIRST_NAME }}" maxlength="40" required></label>
+        <label>Middle name <em>(optional)</em><input name="{{ pre }}middle_name" value="{{ g.MIDDLE_NAME or '' }}" maxlength="40"></label>
+        <label>Last name<input name="{{ pre }}last_name" value="{{ g.LAST_NAME }}" maxlength="40" required></label>
+        <label>Date of birth<input type="date" name="{{ pre }}birth_date" value="{{ g.BIRTH_DATE }}" required></label>
+        <label>Gender<select name="{{ pre }}gender">
+          <option value="F" {{ 'selected' if g.GENDER == 'F' }}>Female</option>
+          <option value="M" {{ 'selected' if g.GENDER == 'M' }}>Male</option></select></label>
+      </div>
+      <div class="pkgs">
+      {% for p in packages %}
+        {% set ok = g.AGE_AT_SAILING >= p.MIN_AGE %}
+        <label class="pkg {{ 'off' if not ok }}"><input type="checkbox" name="pkg_{{ g.BOOKING_ID }}_{{ g.PASSENGER_ID }}" value="{{ p.PACKAGE_ID }}" {{ 'checked' if p.PACKAGE_ID in have }} {{ 'disabled' if not ok }}>
+          <span><b>{{ p.PACKAGE_NAME }}</b><small>{{ p.PRICE|money }} {{ p.PRICE_BASIS|lower }} &middot; ages {{ p.MIN_AGE }}+ only</small></span></label>
+      {% endfor %}
+      </div>
+    </fieldset>
+    {% endfor %}
+    <button class="btn btn-primary">Save changes</button>
+  </form>
+</div>
+{% endblock %}

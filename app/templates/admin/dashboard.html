@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard · CARE Admin{% endblock %}
+{% block content %}
+<div class="head"><h1>Dashboard</h1><span class="pill">LIVE DATA</span></div>
+<div class="kpis">
+  <div class="kpi blue"><small>Upcoming sailings</small><b>{{ kpi.UPCOMING }}</b><span>{% if kpi.NEXT_TRIP %}Next: Trip {{ kpi.NEXT_TRIP }} in {{ kpi.NEXT_DAYS }} days{% else %}None scheduled{% endif %}</span></div>
+  <div class="kpi navy"><small>Guests booked</small><b>{{ kpi.GUESTS }}</b><span>in {{ kpi.GROUPS_ }} travel groups</span></div>
+  <div class="kpi green"><small>Payments received</small><b>{{ kpi.PAID|money }}</b><span>of {{ kpi.BILLED|money }} billed</span></div>
+  <div class="kpi red"><small>Outstanding</small><b>{{ kpi.OUTSTANDING|money }}</b><span>across {{ kpi.OWING }} group{{ '' if kpi.OWING == 1 else 's' }}</span></div>
+</div>
+<div class="grid-2-1">
+  <section class="card">
+    <div class="card-h"><h2>Upcoming sailings</h2><a href="/admin/t/trips" class="caps">Manage trips</a></div>
+    {% for s in sailings %}
+    <div class="sail">
+      <b>#{{ s.TRIP_ID }}</b>
+      <div class="sail-mid"><span><b>{{ s.S }} &rarr; {{ s.E }}</b> <small class="muted">{{ s.START_TIME|d('%d %b %Y') }} &ndash; {{ s.END_TIME|d('%d %b %Y') }} &middot; {{ s.GROUPS_ }} groups</small></span>
+        <progress max="{{ s.BILLED or 1 }}" value="{{ s.PAID }}"></progress></div>
+      <b>{{ ((s.PAID / s.BILLED * 100) if s.BILLED else 0)|round|int }}% paid</b>
+    </div>
+    {% endfor %}
+  </section>
+  <section class="card">
+    <div class="card-h"><div><h2>Data checks</h2><p class="muted small">Review relationships that need staff attention.</p></div></div>
+    {% for label, key, n in checks %}
+    <a class="check-row {{ 'bad' if n else '' }}" href="/admin/t/{{ key }}"><span>{{ label }}</span><b>{{ n }}</b></a>
+    {% endfor %}
+  </section>
+</div>
+<section class="card">
+  <div class="card-h"><h2>Recent payments</h2>
+    <nav class="seg">
+      <a href="/admin" class="{{ 'on' if not method }}">All</a>
+      <a href="/admin?method=Credit+Card" class="{{ 'on' if method == 'Credit Card' }}">Credit Card</a>
+      <a href="/admin?method=Bank+Transfer" class="{{ 'on' if method == 'Bank Transfer' }}">Bank Transfer</a>
+    </nav></div>
+  <table class="tbl">
+    <thead><tr><th>Payment</th><th>Date</th><th>Group</th><th>Trip</th><th>Method</th><th class="num">Amount</th></tr></thead>
+    <tbody>{% for p in pays %}<tr><td><b>#{{ p.PAYMENT_ID }}</b></td><td>{{ p.PAYMENT_DATE|d('%d %b %Y') }}</td>
+      <td><a href="/admin/groups?group={{ p.GROUP_ID }}">G-{{ p.GROUP_ID }}</a></td><td>#{{ p.TRIP_ID }}</td><td>{{ p.METHOD }}</td><td class="num"><b>{{ p.AMOUNT|money }}</b></td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endblock %}

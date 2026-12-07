@@ -1,0 +1,19 @@
+{% extends "customer/base.html" %}
+{% block title %}Receipt {{ pay.PAYMENT_ID }} · CARE Cruise{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <a class="back noprint" href="/trips?group={{ d.bal.GROUP_ID }}">&lsaquo; Back to My Trips</a>
+  <section class="card pad receipt">
+    <div class="row-between"><div class="brand"><span class="brand-ship" aria-hidden="true">&#9875;</span> care <span>cruise</span></div><b>RECEIPT #{{ pay.PAYMENT_ID }}</b></div>
+    <table class="tbl">
+      <tr><th>Date</th><td>{{ pay.PAYMENT_DATE|d('%B %-d, %Y %-I:%M %p') }}</td></tr>
+      <tr><th>Travel group</th><td>{{ d.bal.GROUP_ID }}</td></tr>
+      <tr><th>Sailing</th><td>Trip {{ d.trip.TRIP_ID }} &middot; {{ d.trip.START_CITY }} &rarr; {{ d.trip.END_CITY }} &middot; {{ d.trip.START_TIME|d }}</td></tr>
+      <tr><th>Method</th><td>{{ pay.METHOD }}</td></tr>
+      <tr><th>Amount received</th><td><b>{{ pay.AMOUNT|money }}</b></td></tr>
+      <tr><th>Booking total / paid / balance</th><td>{{ d.bal.BILLED|money }} / {{ d.bal.PAID|money }} / {{ d.bal.BALANCE|money }}</td></tr>
+    </table>
+    <button class="btn btn-outline noprint" data-print>Print receipt</button>
+  </section>
+</div>
+{% endblock %}

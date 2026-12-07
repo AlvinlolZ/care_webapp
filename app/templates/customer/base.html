@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CARE Cruise{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/customer.css">
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+{% block header %}
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="/"><span class="brand-ship" aria-hidden="true">&#9875;</span> care <span>cruise</span></a>
+    <nav class="mainnav">
+      <a href="/" class="{{ 'on' if nav == 'cruises' or (not nav and step) }}">Cruises</a>
+      <a href="/trips" class="{{ 'on' if nav == 'trips' }}">My Trip</a>
+      <a href="/onboard" class="{{ 'on' if nav == 'onboard' }}">Onboard</a>
+    </nav>
+    {% if user %}
+    <div class="who">
+      <span class="avatar-link">
+        <span class="avatar">{{ (user.DISPLAY_NAME or '?')[:1] }}{{ (user.DISPLAY_NAME.split(' ')[-1] if user.DISPLAY_NAME else '')[:1] }}</span>
+        <span class="hi">Hi, {{ user.DISPLAY_NAME.split(' ')[0] }}</span>
+      </span>
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+        <button class="linkbtn">Sign out</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</header>
+{% endblock %}
+
+{% if flashes %}
+<div class="wrap flashes">
+  {% for kind, msg in flashes %}<div class="flash flash-{{ kind }}" role="status">{{ msg }}</div>{% endfor %}
+</div>
+{% endif %}
+
+{% if step %}
+<div class="stepsbar {{ 'dark' if step == 1 }}"><div class="wrap">
+  <ol class="steps">
+    {% for n, label in [(1,'Search'),(2,'Sailing'),(3,'Review'),(4,'Checkout')] %}
+    <li class="{{ 'done' if n < step else ('cur' if n == step else '') }}"><span>{{ '✓' if n < step else n }}</span>{{ label }}</li>
+    {% endfor %}
+  </ol>
+</div></div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="foot"><div class="wrap">CARE Cruise &middot; CS-GY 6083 Project Part 2 &middot; Class project, not a real booking site</div></footer>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ e.title }} · CARE Admin{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ e.title }}</h1>{% if e.intro %}<p class="muted">{{ e.intro }}</p>{% endif %}</div>
+  <a class="btn btn-primary" href="/admin/t/{{ key }}/new{% if f and e.filter_col %}?{{ e.filter_col }}={{ f }}{% endif %}">+ New</a></div>
+<section class="card">
+  <form class="toolbar" method="get" action="/admin/t/{{ key }}">
+    <input name="q" value="{{ q }}" maxlength="60" placeholder="Search {{ e.title|lower }}...">
+    {% if e.filter_col %}<input name="f" value="{{ f }}" maxlength="10" placeholder="{{ e.filter_col.replace('_', ' ')|lower }}" class="short">{% endif %}
+    <button class="btn btn-outline btn-sm">Search</button>
+    {% if q or f %}<a class="small" href="/admin/t/{{ key }}">Clear</a>{% endif %}
+    <span class="muted small right">{{ total }} records</span>
+  </form>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr>{% for c, label in e.cols %}<th>{{ label }}</th>{% endfor %}<th class="num">Actions</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        {% for c, label in e.cols %}
+        <td>{% set v = r[c] %}{% if v is none %}<span class="muted">&mdash;</span>{% elif e.money and c in e.money %}{{ v|money }}{% elif v.total_seconds is defined %}{{ v|hhmm }}{% elif v.strftime is defined and v.hour is defined %}{{ v|d('%d %b %Y %H:%M') }}{% elif v.strftime is defined %}{{ v|d('%d %b %Y') }}{% else %}{{ v }}{% endif %}</td>
+        {% endfor %}
+        <td class="num nowrap">
+          {% if e.view_link %}<a href="{{ e.view_link }}{{ r[e.pk[0]] }}">View</a> &middot; {% endif %}
+          {% if not e.no_edit %}<a href="/admin/t/{{ key }}/edit?{{ r._pk }}">Edit</a> &middot; {% endif %}
+          <form method="post" action="/admin/t/{{ key }}/delete" class="inline" data-confirm="Delete this {{ e.title|lower }} record? This cannot be undone.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+            {% for c in e.pk %}<input type="hidden" name="pk_{{ c }}" value="{{ r[c] }}">{% endfor %}
+            <button class="linkbtn danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}<tr><td colspan="{{ e.cols|length + 1 }}" class="muted center">No records.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="pager"><span class="muted small">Page {{ page }} of {{ pages }}</span>
+    {% if page > 1 %}<a class="btn btn-outline btn-sm" href="?{{ {'q': q, 'f': f, 'page': page - 1}|urlencode }}">Previous</a>{% endif %}
+    {% if page < pages %}<a class="btn btn-outline btn-sm" href="?{{ {'q': q, 'f': f, 'page': page + 1}|urlencode }}">Next</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

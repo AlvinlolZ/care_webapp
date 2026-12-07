@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CARE Admin{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/admin.css">
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+<aside class="side">
+  <a class="brand" href="/admin"><span class="ship" aria-hidden="true">&#9875;</span> care <span>admin</span></a>
+  <nav>
+    <a href="/admin" class="{{ 'on' if section == 'dashboard' }}">Dashboard</a>
+    <p>VOYAGES</p>
+    <a href="/admin/t/trips" class="{{ 'on' if section == 'voyages' }}">Trips &amp; stops</a>
+    <a href="/admin/t/ports" class="{{ 'on' if section == 'ports' }}">Ports</a>
+    <a href="/admin/t/rates" class="{{ 'on' if section == 'rates' }}">Rates</a>
+    <p>SHIP</p>
+    <a href="/admin/t/staterooms" class="{{ 'on' if section == 'ship' }}">Staterooms &amp; types</a>
+    <a href="/admin/t/venues" class="{{ 'on' if section == 'venues' }}">Venues</a>
+    <a href="/admin/t/packages" class="{{ 'on' if section == 'packages' }}">Packages</a>
+    <p>GUESTS</p>
+    <a href="/admin/t/passengers" class="{{ 'on' if section == 'passengers' }}">Passengers</a>
+    <a href="/admin/groups" class="{{ 'on' if section in ('groups', 'bookings') }}">Groups &amp; bookings</a>
+    <a href="/admin/t/payments" class="{{ 'on' if section == 'payments' }}">Payments</a>
+  </nav>
+  <form method="post" action="/admin/logout" class="signout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+    <button>Sign out</button>
+  </form>
+</aside>
+<div class="main">
+  <header class="top">
+    <form method="get" action="/admin/search" class="gsearch" role="search">
+      <input name="q" value="{{ q if q is defined and q is string else '' }}" maxlength="60" placeholder="&#9906;  Search passengers, groups, trips...">
+    </form>
+    <div class="me"><span class="av">{{ (user.DISPLAY_NAME or 'A')[:1] }}{{ user.DISPLAY_NAME.split(' ')[-1][:1] if user.DISPLAY_NAME }}</span>
+      <div><b>{{ user.DISPLAY_NAME }}</b><small>Operations admin</small></div></div>
+  </header>
+  <div class="content">
+    {% for kind, msg in flashes %}<div class="flash flash-{{ kind }}" role="status">{{ msg }}</div>{% endfor %}
+    {% if tabs %}<nav class="subtabs">{% for k, label in tabs %}<a href="/admin/t/{{ k }}" class="{{ 'on' if k == key }}">{{ label }}</a>{% endfor %}</nav>{% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+</body>
+</html>

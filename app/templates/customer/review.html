@@ -1,0 +1,77 @@
+{% extends "customer/base.html" %}
+{% block title %}Guest details · CARE Cruise{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <a class="back" href="/sailing/{{ t.TRIP_ID }}?adults={{ adults }}&amp;children={{ children }}&amp;rooms={{ room_str }}">&lsaquo; Back to rooms</a>
+  <section class="banner">
+    <p class="eyebrow light">TRIP {{ t.TRIP_ID }} &middot; GUEST DETAILS &amp; ADD-ONS</p>
+    <h1>{{ t.START_CITY }} &rarr; {{ t.END_CITY }}</h1>
+    <p>{{ t.START_TIME|d }} &ndash; {{ t.END_TIME|d }} &middot; {{ t.NIGHTS }} nights</p>
+  </section>
+
+  {% if error %}<div class="flash flash-err" role="alert">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/book/{{ t.TRIP_ID }}" class="two-col">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+    <input type="hidden" name="adults" value="{{ adults }}">
+    <input type="hidden" name="children" value="{{ children }}">
+    <input type="hidden" name="rooms" value="{{ room_str }}">
+    <div class="col-main">
+    {% for i in range(1, guests + 1) %}
+      {% set pre = 'g' ~ i ~ '_' %}
+      {% set is_me = (i == 1) and ((form.get('g1_is_me') == 'Y') if posted else true) %}
+      <fieldset class="card pad guest">
+        <legend class="sr-only">Guest {{ i }}</legend>
+        <p class="eyebrow">GUEST {{ i }}</p>
+        {% if i == 1 %}
+        <label class="check me-toggle"><input type="checkbox" name="g1_is_me" value="Y" data-toggle-me {{ 'checked' if is_me }}>
+          This guest is me &mdash; {{ me.FIRST_NAME }} {{ me.LAST_NAME }} (born {{ me.BIRTH_DATE|d }})</label>
+        {% endif %}
+        <div class="grid3 {{ 'me-fields' if i == 1 }} {{ 'hidden' if is_me }}">
+          <label>First name<input name="{{ pre }}first_name" value="{{ form.get(pre ~ 'first_name', '') }}" maxlength="40"></label>
+          <label>Middle name <em>(optional)</em><input name="{{ pre }}middle_name" value="{{ form.get(pre ~ 'middle_name', '') }}" maxlength="40"></label>
+          <label>Last name<input name="{{ pre }}last_name" value="{{ form.get(pre ~ 'last_name', '') }}" maxlength="40"></label>
+          <label>Date of birth<input type="date" name="{{ pre }}birth_date" value="{{ form.get(pre ~ 'birth_date', '') }}"></label>
+          <label>Gender<select name="{{ pre }}gender"><option value="">Select</option>
+            <option value="F" {{ 'selected' if form.get(pre ~ 'gender') == 'F' }}>Female</option>
+            <option value="M" {{ 'selected' if form.get(pre ~ 'gender') == 'M' }}>Male</option></select></label>
+          <div></div>
+          <details class="span3">
+            <summary>Contact, nationality &amp; address <small class="muted">(defaults to yours)</small></summary>
+            <div class="grid3">
+              {% for key, label, d in [('nationality','Nationality',me.NATIONALITY),('email','E-mail',me.EMAIL),('phone','Phone',me.PHONE),('street','Street',me.STREET),('city','City',me.CITY),('region','Region / state',me.REGION),('country','Country',me.COUNTRY),('postal_code','Postal code',me.POSTAL_CODE)] %}
+              <label>{{ label }}<input name="{{ pre ~ key }}" value="{{ form.get(pre ~ key, '') }}" placeholder="{{ d }}" maxlength="60"></label>
+              {% endfor %}
+            </div>
+          </details>
+        </div>
+        <label class="room-pick">Room assignment
+          <select name="{{ pre }}room">
+            {% for r in rooms %}<option value="{{ r.ROOM_NO }}" {{ 'selected' if (form.get(pre ~ 'room')|string == r.ROOM_NO|string) or (not posted and assign[i-1] == r.ROOM_NO) }}>Room {{ r.ROOM_NO }} &middot; sleeps {{ r.BEDS }}</option>{% endfor %}
+          </select></label>
+        <div class="pkgs">
+          {% set picked = form.getlist(pre ~ 'pkg') %}
+          {% for p in packages %}
+          <label class="pkg"><input type="checkbox" name="{{ pre }}pkg" value="{{ p.PACKAGE_ID }}" {{ 'checked' if p.PACKAGE_ID|string in picked }}>
+            <span><b>{{ p.PACKAGE_NAME }}</b><small>{{ p.PRICE|money }} {{ p.PRICE_BASIS|lower }} &middot; ages {{ p.MIN_AGE }}+ only</small></span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+    </div>
+    <aside class="col-side">
+      <div class="card pad sticky">
+        <p class="eyebrow">PRICE SUMMARY</p>
+        <h3>{{ rooms|length }} stateroom{{ 's' if rooms|length > 1 }} &middot; {{ t.NIGHTS }} nights</h3>
+        <p class="muted small">{{ guests }} guests &middot; under 5s are not charged room fare</p>
+        {% for r in rooms %}
+        <div class="row-between line"><span><b>Room {{ r.ROOM_NO }}</b><br><small class="muted">{{ r.PRICE|money }} &times; {{ t.NIGHTS }} nights per chargeable guest</small></span></div>
+        {% endfor %}
+        <div class="row-between total"><span>Estimated room fare</span><b>{{ estimate|money }}</b></div>
+        <p class="small muted">Exact total, including add-ons and under-5 discounts, is calculated by the database on the next step.</p>
+        <button class="btn btn-primary btn-block">Confirm booking &amp; continue to payment &rsaquo;</button>
+      </div>
+    </aside>
+  </form>
+</div>
+{% endblock %}

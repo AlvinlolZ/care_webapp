@@ -1,0 +1,33 @@
+{% extends "customer/base.html" %}
+{% block title %}Sign in · CARE Cruise{% endblock %}
+{% block bodyclass %}auth{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="split">
+  <section class="split-hero">
+    <div class="brand light"><span class="brand-ship" aria-hidden="true">&#9875;</span> care <span>cruise</span></div>
+    <span class="pill-outline">PASSENGER PORTAL</span>
+    <div class="hero-bottom">
+      <p class="kicker">Your voyage starts here</p>
+      <h1>Welcome aboard.</h1>
+      <p>Sign in to explore sailings, manage your trip, and discover everything waiting for you onboard.</p>
+    </div>
+  </section>
+  <section class="split-form">
+    <div class="card auth-card">
+      <p class="eyebrow">PASSENGER ACCESS</p>
+      <h2>Sign in</h2>
+      <p class="muted">Use the e-mail and password of your CARE account.</p>
+      {% if error %}<div class="flash flash-err" role="alert">{{ error }}</div>{% endif %}
+      {% for kind, msg in flashes %}<div class="flash flash-{{ kind }}">{{ msg }}</div>{% endfor %}
+      <form method="post" action="/login" autocomplete="on">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <label>Email address<input type="email" name="email" value="{{ email }}" maxlength="60" required autofocus placeholder="noah@example.com"></label>
+        <label>Password<input type="password" name="password" maxlength="72" required placeholder="Password"></label>
+        <button class="btn btn-primary btn-block">Sign in &rsaquo;</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

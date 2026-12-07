@@ -1,0 +1,47 @@
+{% extends "customer/base.html" %}
+{% block title %}Onboard · CARE Cruise{% endblock %}
+{% block content %}
+<div class="page-band"><div class="wrap"><h1>On board the ship</h1><p>All {{ counts.values()|sum }} venues with hours, decks, services and minimum ages.</p></div></div>
+<div class="wrap onboard">
+  <form class="card pad filters" method="get" action="/onboard">
+    <div class="row-between"><h3>Filters</h3><a class="small" href="/onboard">Clear all</a></div>
+    <p class="flabel">Venue type</p>
+    <label class="check"><input type="radio" name="vtype" value="" {{ 'checked' if not f.vtype }}> All</label>
+    <label class="check"><input type="radio" name="vtype" value="Activity" {{ 'checked' if f.vtype == 'Activity' }}> Activity ({{ counts.get('Activity', 0) }})</label>
+    <label class="check"><input type="radio" name="vtype" value="Restaurant" {{ 'checked' if f.vtype == 'Restaurant' }}> Restaurant ({{ counts.get('Restaurant', 0) }})</label>
+    <p class="flabel">Serves</p>
+    {% for key, label in [('breakfast','Breakfast'),('lunch','Lunch'),('dinner','Dinner'),('light','Light food'),('alcohol','Alcohol')] %}
+    <label class="check"><input type="checkbox" name="serves" value="{{ key }}" {{ 'checked' if key in f.serves }}> {{ label }}</label>
+    {% endfor %}
+    <hr>
+    <label class="check"><input type="checkbox" name="open24" value="1" {{ 'checked' if f.open24 }}> Open 24 hours</label>
+    <label class="check"><input type="checkbox" name="noage" value="1" {{ 'checked' if f.noage }}> No age limit</label>
+    <button class="btn btn-primary btn-block btn-sm">Apply</button>
+  </form>
+  <section>
+    <div class="row-between"><b>Showing {{ venues|length }} of {{ total }} venues</b><span class="muted small">Page {{ page }} of {{ pages }}</span></div>
+    {% for v in venues %}
+    <article class="card venue">
+      <div class="deck"><small>DECK</small><b>{{ v.FLOOR }}</b></div>
+      <div class="venue-main">
+        <h3>{{ v.NAME }} <span class="chip ghost">{{ (v.RESTAURANT_TYPE or 'Activity')|upper }}</span></h3>
+        <p class="chips">
+          {% if v.VENUE_TYPE == 'Restaurant' %}
+            {% for col, label in [('BREAKFAST','Breakfast'),('LUNCH','Lunch'),('DINNER','Dinner'),('LIGHT_FOOD','Light food'),('ALCOHOL','Alcohol')] %}{% if v[col] == 'Y' %}<span class="chip">{{ label }}</span>{% endif %}{% endfor %}
+          {% else %}<span class="chip">Activity</span>{% endif %}
+        </p>
+      </div>
+      <div class="venue-side">
+        <b>{{ 'Open 24 hours' if v.IS_24H == 'Y' else (v.OPEN_TIME|hhmm) ~ ' – ' ~ (v.CLOSE_TIME|hhmm) }}</b>
+        {% if v.MIN_AGE %}<span class="warn small">Ages {{ v.MIN_AGE }}+</span>{% else %}<span class="ok small">Unrestricted</span>{% endif %}
+      </div>
+    </article>
+    {% else %}<p class="card pad empty">No venues match these filters.</p>{% endfor %}
+    {% set qs = request.query_params.multi_items()|rejectattr(0, 'equalto', 'page')|list %}
+    <div class="pager">
+      {% if page > 1 %}<a class="btn btn-outline btn-sm" href="?{{ (qs + [('page', page - 1)])|urlencode }}">Previous</a>{% endif %}
+      {% if page < pages %}<a class="btn btn-outline btn-sm" href="?{{ (qs + [('page', page + 1)])|urlencode }}">Next</a>{% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

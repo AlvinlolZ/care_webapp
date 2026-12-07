@@ -1,0 +1,84 @@
+{% extends "customer/base.html" %}
+{% block title %}My Trips · CARE Cruise{% endblock %}
+{% block content %}
+<div class="page-band">
+  <div class="wrap">
+    <h1>My Trips</h1>
+    <nav class="band-tabs">
+      <a href="/trips?tab=upcoming" class="{{ 'on' if tab == 'upcoming' }}">UPCOMING</a>
+      <a href="/trips?tab=completed" class="{{ 'on' if tab == 'completed' }}">COMPLETED</a>
+    </nav>
+  </div>
+</div>
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><small>GROUPS</small><b>{{ stats.groups }}</b></div>
+    <div class="stat"><small>GUESTS</small><b>{{ stats.guests }}</b></div>
+    <div class="stat"><small>UPCOMING TRIPS</small><b>{{ stats.upcoming }}</b></div>
+    <div class="stat"><small>BILLED / PAID</small><b>{{ stats.billed|money }} / {{ stats.paid|money }}</b></div>
+    <div class="stat"><small>OUTSTANDING</small><b class="{{ 'warn' if stats.outstanding > 0 }}">{{ stats.outstanding|money }}</b></div>
+  </div>
+
+  {% if not d %}
+    <div class="card pad empty">No {{ tab }} trips yet. <a href="/">Find a cruise &rsaquo;</a></div>
+  {% else %}
+  {% set b = d.bal %}
+  <form method="get" action="/trips" class="group-picker">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <label>Travel group
+      <select name="group" data-autosubmit>
+        {% for g in groups %}<option value="{{ g.GROUP_ID }}" {{ 'selected' if g.GROUP_ID == sel }}>Group {{ g.GROUP_ID }} &middot; Trip {{ g.TRIP_ID }} &middot; {{ g.START_TIME|d }} &middot; {{ g.GUESTS }} guests</option>{% endfor %}
+      </select></label>
+    <noscript><button class="btn btn-outline btn-sm">Show</button></noscript>
+  </form>
+
+  <div class="two-col">
+    <div class="col-main">
+      <section class="card">
+        <div class="card-head row-between">
+          <span>{% if b.BALANCE <= 0 %}<span class="tag green-solid">Fully paid</span>{% elif b.PAID > 0 %}<span class="tag amber">Partly paid</span>{% else %}<span class="tag red">Payment due</span>{% endif %}
+            Travel group <b>{{ b.GROUP_ID }}</b></span>
+          <span class="muted small">{{ b.GUESTS }} guests &middot; {{ b.ROOMS }} staterooms</span>
+        </div>
+        <div class="pad">
+          <p class="eyebrow">TRIP {{ d.trip.TRIP_ID }} &middot; {{ d.trip.NIGHTS }} NIGHTS</p>
+          <h2 class="h1">{{ d.trip.START_CITY }} {{ 'Round Trip' if d.trip.START_PORT_ID == d.trip.END_PORT_ID else '→ ' ~ d.trip.END_CITY }}</h2>
+          <p class="muted">{{ d.trip.START_TIME|d }} &rarr; {{ d.trip.END_TIME|d }} &middot; {{ d.stops|map(attribute='CITY')|join(', ') }}</p>
+          {% if d.trip.START_TIME > now %}
+          <div class="actions">
+            <a href="/trips/{{ b.GROUP_ID }}/addons">Edit guests &amp; add-ons</a>
+            <a href="/sailing/{{ d.trip.TRIP_ID }}?adults=1&amp;children=0">View itinerary</a>
+          </div>
+          {% endif %}
+        </div>
+      </section>
+      {% include "customer/_fare.html" %}
+      <section class="card pad">
+        <h2>Payment history</h2>
+        <table class="tbl">
+          <thead><tr><th>Receipt</th><th>Date</th><th>Method</th><th class="num">Amount</th></tr></thead>
+          <tbody>
+          {% for p in d.payments %}
+            <tr><td><a href="/trips/{{ b.GROUP_ID }}/receipt/{{ p.PAYMENT_ID }}">{{ p.PAYMENT_ID }}</a></td><td>{{ p.PAYMENT_DATE|d('%b %-d, %Y · %-I:%M %p') }}</td><td>{{ p.METHOD }}</td><td class="num ok"><b>{{ p.AMOUNT|money }}</b></td></tr>
+          {% else %}<tr><td colspan="4" class="muted">No payments yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </section>
+    </div>
+    <aside class="col-side">
+      <div class="card pad">
+        <p class="eyebrow">BALANCE DUE</p>
+        <p class="big">{{ b.BALANCE|money }}</p>
+        <progress max="{{ b.BILLED or 1 }}" value="{{ b.PAID }}"></progress>
+        <div class="row-between small"><span>Paid {{ b.PAID|money }}</span><span class="muted">of {{ b.BILLED|money }}</span></div>
+      </div>
+      {% if b.BALANCE > 0 %}
+        <a class="btn btn-primary btn-block" href="/trips/{{ b.GROUP_ID }}/checkout">Pay {{ b.BALANCE|money }} &rsaquo;</a>
+      {% else %}
+        <div class="card pad center ok"><b>Fully paid &middot; no payment due</b></div>
+      {% endif %}
+    </aside>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
