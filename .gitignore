@@ -1,0 +1,9 @@
+.secret_key
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+.idea/
+.vscode/
