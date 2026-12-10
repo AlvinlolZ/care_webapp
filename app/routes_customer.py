@@ -161,19 +161,23 @@ def home(request: Request, user=Depends(require_customer), frm: str = "", to: st
          month: str = "", kind: str = "any", adults: str = "2", children: str = "0", tab: str = ""):
     a = _int_or(adults, 2, 1, 8)
     c = _int_or(children, 0, 0, 8)
-    months = queries.sailing_months()
-    month_keys = [m[0] for m in months]
-    month = month if month in month_keys else ""
+    # All upcoming trips in one query; filters are applied here for the first
+    # render and again in app.js on every change, so filtering needs no reload.
+    trips = queries.search_trips(guests=a + c)
+    months = sorted({(t["START_TIME"].strftime("%Y-%m"), t["START_TIME"].strftime("%b %Y")) for t in trips})
+    month = month if month in {m[0] for m in months} else ""
     kind = kind if kind in ("any", "round", "oneway") else "any"
     from_id = _int_or(frm, None) if frm else None
     to_id = _int_or(to, None) if to else None
     if tab:
         from_id = _int_or(tab, None)
-    trips = queries.search_trips(from_id, to_id, month, kind, a + c)
-    start_ports = db.query(
-        "SELECT DISTINCT p.PORT_ID, p.CITY FROM XAA_TRIP t JOIN XAA_PORT p ON p.PORT_ID = t.START_PORT_ID "
-        "WHERE t.START_TIME > NOW() ORDER BY p.CITY"
-    )
+    for t in trips:
+        t["MONTH"] = t["START_TIME"].strftime("%Y-%m")
+        t["KIND"] = "round" if t["START_PORT_ID"] == t["END_PORT_ID"] else "oneway"
+        t["MATCH"] = ((not from_id or t["START_PORT_ID"] == from_id) and (not to_id or t["END_PORT_ID"] == to_id)
+                      and (not month or t["MONTH"] == month) and kind in ("any", t["KIND"]))
+    start_ports = sorted({(t["START_PORT_ID"], t["START_CITY"]) for t in trips}, key=lambda p: p[1])
+    start_ports = [{"PORT_ID": i, "CITY": city} for i, city in start_ports]
     return render(request, "search.html", {
         "trips": trips, "ports": queries.ports(), "months": months, "start_ports": start_ports,
         "q": {"frm": from_id, "to": to_id, "month": month, "kind": kind, "adults": a, "children": c},
@@ -200,15 +204,16 @@ def sailing(request: Request, trip_id: int, user=Depends(require_customer), adul
     if type_id not in {g["TYPE_ID"] for g in grid}:
         with_free = [g["TYPE_ID"] for g in grid if g["FREE"]]  # default to a type that has rooms left
         type_id = with_free[0] if with_free else (grid[0]["TYPE_ID"] if grid else None)
-    type_rooms = [r for r in all_rooms if r["TYPE_ID"] == type_id]
-    for r in type_rooms:  # the room list a click on this card would produce
+    # Every type's rooms go to the page so app.js can switch type / pick rooms
+    # without a reload; type_id + selected are just the initial (and no-JS) state.
+    for r in all_rooms:  # the room list a click on this card would produce (no-JS link)
         nxt = [n for n in selected if n != r["ROOM_NO"]] if r["ROOM_NO"] in selected else selected + [r["ROOM_NO"]]
         r["TOGGLE"] = ",".join(map(str, nxt))
     capacity = sum(free[n]["BEDS"] for n in selected)
     base = {"adults": a, "children": c, "rooms": ",".join(map(str, selected))}
     return render(request, "sailing.html", {
         "t": t, "stops": queries.trip_stops(trip_id), "grid": grid, "type_id": type_id,
-        "type_rooms": type_rooms, "selected": [free[n] for n in selected], "selected_ids": selected,
+        "all_rooms": all_rooms, "selected": [free[n] for n in selected], "selected_ids": selected,
         "capacity": capacity, "guests": guests, "base": base, "step": 2,
         "ready": selected and capacity >= guests and len(selected) <= guests,
     })

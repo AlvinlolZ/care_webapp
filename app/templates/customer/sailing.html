@@ -34,9 +34,10 @@
     </div>
   </section>
 
+  <div data-sailing data-trip="{{ t.TRIP_ID }}" data-adults="{{ base.adults }}" data-children="{{ base.children }}" data-guests="{{ guests }}">
   <div class="row-between"><h2>Choose a stateroom type</h2><span class="muted small">Rate per chargeable guest / night by location</span></div>
   {% for g in grid %}
-  <div class="card type-row {{ 'sel' if g.TYPE_ID == type_id }}">
+  <div class="card type-row {{ 'sel' if g.TYPE_ID == type_id }}" data-type-row="{{ g.TYPE_ID }}" data-type-name="{{ g.TYPE_NAME }}">
     <div class="type-info">
       <b>{{ g.TYPE_NAME }}</b>
       <p class="chips small">
@@ -48,27 +49,28 @@
     <div class="rates">
       {% for loc in ['Forward','Aft','Left','Right'] %}<div class="rate"><small>{{ loc }}</small><b>{{ g.PRICES.get(loc)|money }}</b></div>{% endfor %}
     </div>
-    {% if g.TYPE_ID == type_id %}<span class="btn btn-primary btn-sm">Selected</span>
-    {% else %}<a class="btn btn-outline btn-sm" href="?adults={{ base.adults }}&amp;children={{ base.children }}&amp;rooms={{ base.rooms }}&amp;type={{ g.TYPE_ID }}#rooms">Select</a>{% endif %}
+    <a class="btn btn-sm {{ 'btn-primary' if g.TYPE_ID == type_id else 'btn-outline' }}" data-pick-type="{{ g.TYPE_ID }}" href="?adults={{ base.adults }}&amp;children={{ base.children }}&amp;rooms={{ base.rooms }}&amp;type={{ g.TYPE_ID }}#rooms">{{ 'Selected' if g.TYPE_ID == type_id else 'Select' }}</a>
   </div>
   {% endfor %}
 
   <section class="card pad" id="rooms">
     <div class="row-between">
       <div><p class="eyebrow">TRIP-SPECIFIC INVENTORY</p>
-      <h2>Pick your rooms &middot; {% for g in grid if g.TYPE_ID == type_id %}{{ g.TYPE_NAME }}{% endfor %}</h2></div>
+      <h2>Pick your rooms &middot; <span data-type-title>{% for g in grid if g.TYPE_ID == type_id %}{{ g.TYPE_NAME }}{% endfor %}</span></h2></div>
       <span class="muted small">Select enough beds for all {{ guests }} guests</span>
     </div>
     <div class="room-grid">
-      {% for r in type_rooms %}
+      {% for r in all_rooms %}
         {% if r.IS_FREE %}
-        <a class="room {{ 'picked' if r.ROOM_NO in selected_ids }}" href="?adults={{ base.adults }}&amp;children={{ base.children }}&amp;type={{ type_id }}&amp;rooms={{ r.TOGGLE }}#rooms">
+        {% set on = r.ROOM_NO in selected_ids %}
+        <a class="room {{ 'picked' if on }}" {{ 'hidden' if r.TYPE_ID != type_id }} data-room="{{ r.ROOM_NO }}" data-type="{{ r.TYPE_ID }}" data-beds="{{ r.BEDS }}" data-type-name="{{ r.TYPE_NAME }}"
+           href="?adults={{ base.adults }}&amp;children={{ base.children }}&amp;type={{ r.TYPE_ID }}&amp;rooms={{ r.TOGGLE }}#rooms">
           <b>Room {{ r.ROOM_NO }}</b><span class="muted">Deck {{ r.FLOOR }} &middot; {{ r.LOCATION }}</span>
           <span><b>{{ r.PRICE|money }}</b> / chargeable guest / night</span>
-          <span class="row-between"><b>Sleeps {{ r.BEDS }}</b><span class="{{ 'blue' if r.ROOM_NO in selected_ids else 'ok' }}">{{ 'Selected ✓' if r.ROOM_NO in selected_ids else 'Available' }}</span></span>
+          <span class="row-between"><b>Sleeps {{ r.BEDS }}</b><span class="{{ 'blue' if on else 'ok' }}" data-room-state>{{ 'Selected ✓' if on else 'Available' }}</span></span>
         </a>
         {% else %}
-        <div class="room taken"><b>Room {{ r.ROOM_NO }}</b><span>Deck {{ r.FLOOR }} &middot; {{ r.LOCATION }}</span>
+        <div class="room taken" {{ 'hidden' if r.TYPE_ID != type_id }} data-type="{{ r.TYPE_ID }}"><b>Room {{ r.ROOM_NO }}</b><span>Deck {{ r.FLOOR }} &middot; {{ r.LOCATION }}</span>
           <span><b>{{ r.PRICE|money }}</b> / chargeable guest / night</span>
           <span class="row-between"><b>Sleeps {{ r.BEDS }}</b><span>Reserved</span></span></div>
         {% endif %}
@@ -79,14 +81,11 @@
   <div class="card sticky-sum">
     <div>
       <small class="muted">Selected staterooms</small>
-      {% if selected %}
-        <b>{% for r in selected %}Room {{ r.ROOM_NO }} ({{ r.TYPE_NAME }}){{ ', ' if not loop.last }}{% endfor %}</b>
-      {% else %}<b>No rooms selected</b>{% endif %}
-      <small class="{{ 'ok' if capacity >= guests else 'warn' }}">{{ [capacity, guests]|min }} of {{ guests }} guest spaces covered{% if selected|length > guests %} &middot; more rooms than guests{% endif %}</small>
+      <b data-sum-rooms>{% if selected %}{% for r in selected %}Room {{ r.ROOM_NO }} ({{ r.TYPE_NAME }}){{ ', ' if not loop.last }}{% endfor %}{% else %}No rooms selected{% endif %}</b>
+      <small class="{{ 'ok' if capacity >= guests else 'warn' }}" data-sum-capacity>{{ [capacity, guests]|min }} of {{ guests }} guest spaces covered{% if selected|length > guests %} &middot; more rooms than guests{% endif %}</small>
     </div>
-    {% if ready %}
-    <a class="btn btn-primary" href="/book/{{ t.TRIP_ID }}?adults={{ base.adults }}&amp;children={{ base.children }}&amp;rooms={{ base.rooms }}">Continue to review &rsaquo;</a>
-    {% else %}<span class="btn btn-disabled">Continue to review &rsaquo;</span>{% endif %}
+    <a class="btn {{ 'btn-primary' if ready else 'btn-disabled' }}" data-continue {{ '' if ready else 'aria-disabled=true' }} href="/book/{{ t.TRIP_ID }}?adults={{ base.adults }}&amp;children={{ base.children }}&amp;rooms={{ base.rooms }}">Continue to review &rsaquo;</a>
+  </div>
   </div>
 </div>
 {% endblock %}

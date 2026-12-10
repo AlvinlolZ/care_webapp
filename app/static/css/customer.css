@@ -37,7 +37,8 @@ h1,h2,h3{margin:.2em 0 .4em;line-height:1.2}h2{font-size:20px}h3{font-size:16px}
 .btn:hover{text-decoration:none}
 .btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:#094db0}
 .btn-outline{background:#fff;color:var(--txt);border-color:#cfd5df}.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
-.btn-disabled{background:#a9c3ef;color:#fff;cursor:not-allowed}
+.btn-disabled{background:#a9c3ef;color:#fff;cursor:not-allowed;pointer-events:none}
+[hidden]{display:none!important}
 .btn-sm{padding:7px 16px;font-size:13px}.btn-block{display:block;width:100%;margin-top:12px}
 label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:10px}
 label em{font-weight:400;color:var(--mut)}

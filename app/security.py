@@ -85,7 +85,7 @@ def current_user(request: Request):
     uid = request.session.get("uid")
     if not uid:
         return None
-    if "user" not in request.state.__dict__:
+    if not hasattr(request.state, "user"):  # State keeps attrs in _state, not __dict__
         user = db.query_one(
             "SELECT USER_ID, EMAIL, USER_ROLE, PASSENGER_ID, DISPLAY_NAME, IS_ACTIVE "
             "FROM XAA_USER WHERE USER_ID = %s",

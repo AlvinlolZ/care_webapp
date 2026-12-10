@@ -3,7 +3,7 @@
 {% block content %}
 <div class="hero-band"></div>
 <div class="wrap lift">
-  <form class="card search-card" method="get" action="/">
+  <form class="card search-card" method="get" action="/" data-search>
     <div class="search-top">
       <div class="radios" role="radiogroup" aria-label="Trip type">
         {% for val, label in [('round','Round trip'),('oneway','One way'),('any','Any')] %}
@@ -24,45 +24,47 @@
       <label class="sfield hl"><span>Departure month</span>
         <select name="month"><option value="">Any month</option>
           {% for key, label in months %}<option value="{{ key }}" {{ 'selected' if q.month == key }}>{{ label }}</option>{% endfor %}
-        </select><small>{{ trips|length }} sailing{{ '' if trips|length == 1 else 's' }} match</small></label>
+        </select>{% set n = trips|selectattr("MATCH")|list|length %}<small data-match-count>{{ n }} sailing{{ '' if n == 1 else 's' }} match</small></label>
       <div class="sfield guests"><span>Guests</span>
         <label class="gline">Adults <input type="number" name="adults" min="1" max="8" value="{{ q.adults }}"></label>
         <label class="gline">Children <input type="number" name="children" min="0" max="8" value="{{ q.children }}"></label>
       </div>
     </div>
-    <div class="center"><button class="btn btn-primary">&#128269; Search {{ q.adults + q.children }} guests</button></div>
+    <div class="center"><button class="btn btn-primary">&#128269; Search <span data-guest-count>{{ q.adults + q.children }}</span> guests</button></div>
   </form>
 
   <section class="card list-card">
     <div class="list-head">
       <h2>Upcoming sailings</h2>
       <nav class="tabs">
-        <a href="/?adults={{ q.adults }}&amp;children={{ q.children }}" class="{{ 'on' if not q.frm }}">All ports</a>
-        {% for p in start_ports %}<a href="/?frm={{ p.PORT_ID }}&amp;adults={{ q.adults }}&amp;children={{ q.children }}" class="{{ 'on' if q.frm == p.PORT_ID }}">From {{ p.CITY }}</a>{% endfor %}
+        <a href="/?adults={{ q.adults }}&amp;children={{ q.children }}" class="{{ 'on' if not q.frm }}" data-port-tab="">All ports</a>
+        {% for p in start_ports %}<a href="/?frm={{ p.PORT_ID }}&amp;adults={{ q.adults }}&amp;children={{ q.children }}" class="{{ 'on' if q.frm == p.PORT_ID }}" data-port-tab="{{ p.PORT_ID }}">From {{ p.CITY }}</a>{% endfor %}
       </nav>
-      <span class="muted small">{{ trips|length }} sailings found</span>
+      <span class="muted small"><span data-found-count>{{ n }}</span> sailings found</span>
     </div>
+    {% set num = namespace(i=0) %}
     {% for t in trips %}
-    <article class="trip-row">
-      <div class="trip-badge"><small>TRIP #{{ loop.index }}</small><b>{{ t.NIGHTS }}</b><small>nights</small></div>
+    {% if t.MATCH %}{% set num.i = num.i + 1 %}{% endif %}
+    <article class="trip-row" {{ 'hidden' if not t.MATCH }} data-trip-id="{{ t.TRIP_ID }}" data-from="{{ t.START_PORT_ID }}" data-to="{{ t.END_PORT_ID }}"
+             data-month="{{ t.MONTH }}" data-kind="{{ t.KIND }}" data-beds="{{ t.BEDS_LEFT }}">
+      <div class="trip-badge"><small>TRIP #<span data-trip-num>{{ num.i }}</span></small><b>{{ t.NIGHTS }}</b><small>nights</small></div>
       <div class="trip-main">
         <h3>{{ t.START_CITY }} <span class="arrow">&rarr;</span> {{ t.END_CITY }}</h3>
         <p class="muted">{{ t.START_TIME|d }} &ndash; {{ t.END_TIME|d }} &middot; Trip {{ t.TRIP_ID }}</p>
         <p class="chips">{% for s in t.STOP_LIST %}<span class="chip">{{ s }}</span>{% endfor %}</p>
-        {% if t.FITS %}<p class="ok small">&#10003; {{ t.ROOMS_LEFT }} staterooms left &middot; sleeps {{ t.BEDS_LEFT }} more guests</p>
-        {% else %}<p class="warn small">Not enough beds left for {{ q.adults + q.children }} guests</p>{% endif %}
+        <p class="ok small" data-fits {{ 'hidden' if not t.FITS }}>&#10003; {{ t.ROOMS_LEFT }} staterooms left &middot; sleeps {{ t.BEDS_LEFT }} more guests</p>
+        <p class="warn small" data-nofit {{ 'hidden' if t.FITS }}>Not enough beds left for <span data-guest-count>{{ q.adults + q.children }}</span> guests</p>
       </div>
       <div class="trip-price">
         <small class="muted">Starts from</small>
         <b>{{ t.MIN_PRICE|money }}</b>
         <small class="muted">per guest / night</small>
-        {% if t.FITS %}<a class="btn btn-primary btn-sm" href="/sailing/{{ t.TRIP_ID }}?adults={{ q.adults }}&amp;children={{ q.children }}">View sailing</a>
-        {% else %}<span class="btn btn-sm btn-disabled">Sold out</span>{% endif %}
+        <a class="btn btn-primary btn-sm" data-fits {{ 'hidden' if not t.FITS }} href="/sailing/{{ t.TRIP_ID }}?adults={{ q.adults }}&amp;children={{ q.children }}">View sailing</a>
+        <span class="btn btn-sm btn-disabled" data-nofit {{ 'hidden' if t.FITS }}>Sold out</span>
       </div>
     </article>
-    {% else %}
-    <p class="empty">No sailings match your search. Try another month or port.</p>
     {% endfor %}
+    <p class="empty" data-empty {{ 'hidden' if n }}>No sailings match your search. Try another month or port.</p>
   </section>
 </div>
 {% endblock %}

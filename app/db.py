@@ -5,11 +5,13 @@ so user input is sent to MySQL separately from the SQL text and can never
 change the statement (SQL-injection protection).
 """
 import os
+import threading
 import time
 from contextlib import contextmanager
 
 import pymysql
 import pymysql.cursors
+from dbutils.pooled_db import PooledDB
 
 DB_CONFIG = dict(
     host=os.environ.get("CARE_DB_HOST", "localhost"),
@@ -21,6 +23,9 @@ DB_CONFIG = dict(
     cursorclass=pymysql.cursors.DictCursor,
     autocommit=True,
 )
+# Remote hosts (e.g. Azure) require TLS; local MySQL doesn't
+if DB_CONFIG["host"] not in ("localhost", "127.0.0.1"):
+    DB_CONFIG["ssl"] = {"check_hostname": True}
 
 # MySQL error codes we treat specially
 ER_LOCK_DEADLOCK = 1213
@@ -32,8 +37,50 @@ class AppError(Exception):
     """An error whose message is safe to show to the user."""
 
 
+class Database:
+    """Process-wide singleton owning the PooledDB connection pool.
+
+    Sync FastAPI routes run in AnyIO's threadpool (40 threads by default),
+    so the pool is capped at that size: every worker thread can hold one
+    connection, and nobody opens more than that against MySQL.
+    """
+
+    _instance = None
+    _lock = threading.Lock()
+
+    def __new__(cls):
+        with cls._lock:
+            if cls._instance is None:
+                inst = super().__new__(cls)
+                inst.pool = PooledDB(
+                    creator=pymysql,
+                    mincached=WARM_CONNECTIONS,  # opened now, at app startup
+                    maxconnections=THREADPOOL_SIZE,
+                    maxcached=THREADPOOL_SIZE,
+                    blocking=True,   # wait for a free connection instead of failing
+                    ping=0,          # no ping round trip per checkout; failover reconnects dead ones
+                    reset=False,     # only roll back transactions opened with begin()
+                    **DB_CONFIG,
+                )
+                cls._instance = inst
+        return cls._instance
+
+    def connection(self):
+        return self.pool.connection()
+
+    def close(self):
+        self.pool.close()
+
+
+THREADPOOL_SIZE = 40  # AnyIO's default thread limiter for sync routes
+# ponytail: each Azure TLS connect takes ~1.7s and they open one after another,
+# so warming all 40 would delay startup ~70s. 5 covers normal traffic; the
+# rest open on demand under load. Raise it if bursts hit cold connections.
+WARM_CONNECTIONS = 5
+
+
 def connect():
-    return pymysql.connect(**DB_CONFIG)
+    return Database().connection()
 
 
 def query(sql, params=None):
@@ -43,7 +90,7 @@ def query(sql, params=None):
             cur.execute(sql, params or ())
             return cur.fetchall()
     finally:
-        conn.close()
+        conn.close()  # returns it to the pool
 
 
 def query_one(sql, params=None):
@@ -59,7 +106,7 @@ def execute(sql, params=None):
             cur.execute(sql, params or ())
             return cur.lastrowid
     finally:
-        conn.close()
+        conn.close()  # returns it to the pool
 
 
 def call_proc(name, args):
@@ -74,14 +121,13 @@ def call_proc(name, args):
             )
             return list(cur.fetchone().values())
     finally:
-        conn.close()
+        conn.close()  # returns it to the pool
 
 
 @contextmanager
 def transaction(isolation="REPEATABLE READ"):
     """Explicit transaction. Commits on success, rolls back on any error."""
     conn = connect()
-    conn.autocommit(False)
     try:
         with conn.cursor() as cur:
             cur.execute(f"SET TRANSACTION ISOLATION LEVEL {isolation}")
@@ -94,7 +140,7 @@ def transaction(isolation="REPEATABLE READ"):
         conn.rollback()
         raise
     finally:
-        conn.close()
+        conn.close()  # returns it to the pool
 
 
 def run_with_retry(work, attempts=3, isolation="REPEATABLE READ"):

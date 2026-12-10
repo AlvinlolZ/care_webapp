@@ -26,14 +26,6 @@ def ports():
     return db.query("SELECT PORT_ID, PORT_NAME, CITY, COUNTRY FROM XAA_PORT ORDER BY CITY")
 
 
-def sailing_months():
-    rows = db.query(
-        "SELECT DISTINCT YEAR(START_TIME) AS Y, MONTH(START_TIME) AS M "
-        "FROM XAA_TRIP WHERE START_TIME > NOW() ORDER BY Y, M"
-    )
-    return [(f"{r['Y']}-{r['M']:02d}", datetime(r["Y"], r["M"], 1).strftime("%b %Y")) for r in rows]
-
-
 def search_trips(from_port=None, to_port=None, month=None, trip_kind="any", guests=1):
     where = ["t.START_TIME > NOW()"]
     params = []
