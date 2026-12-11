@@ -9,9 +9,9 @@ from starlette.datastructures import FormData
 
 from . import db, queries
 from .security import (
-    EMAIL_RE, NAME_RE, PHONE_RE, Invalid, age_on, checked_form,
+    EMAIL_RE, NAME_RE, PASSWORD_RULE, PHONE_RE, Invalid, age_on, checked_form,
     clean_choice, clean_date, clean_int, clean_text, clear_login_failures,
-    current_user, flash, login_locked, pop_flashes,
+    current_user, flash, hash_password, login_locked, password_ok, pop_flashes,
     record_login_failure, require_customer, safe_next, start_session, verify_password,
 )
 from .templating import templates
@@ -19,6 +19,7 @@ from .templating import templates
 router = APIRouter()
 
 MAX_GUESTS = 12
+MAX_SIGNUPS = 20  # per IP address per 5 minutes; a classroom may share one IP
 
 
 def render(request, name, ctx=None, status=200):
@@ -153,6 +154,63 @@ PASSENGER_INSERT = """INSERT INTO XAA_PASSENGER
     VALUES (%(FIRST_NAME)s, %(MIDDLE_NAME)s, %(LAST_NAME)s, %(BIRTH_DATE)s, %(GENDER)s,
             %(NATIONALITY)s, %(EMAIL)s, %(PHONE)s, %(STREET)s, %(CITY)s, %(REGION)s,
             %(COUNTRY)s, %(POSTAL_CODE)s)"""
+
+
+# ===================================================================== signup
+def _signup_page(request, form, nxt, error=None, status=200):
+    return render(request, "signup.html", {"form": form, "next": nxt, "error": error,
+                  "password_rule": PASSWORD_RULE, "today": date.today()}, status)
+
+
+@router.get("/signup")
+def signup_page(request: Request, next: str = "/"):
+    user = current_user(request)
+    if user and user["USER_ROLE"] == "CUSTOMER":
+        return redirect("/")
+    return _signup_page(request, {}, safe_next(next, "/"))
+
+
+@router.post("/signup")
+async def signup_submit(request: Request):
+    form = await checked_form(request)
+    nxt = safe_next(form.get("next", "/"), "/")
+    key = f"s:{request.client.host if request.client else ''}"
+    if login_locked(key, MAX_SIGNUPS):
+        return _signup_page(request, form, nxt, "Too many sign-ups from your network. Try again in 5 minutes.", 429)
+    try:
+        p = _passenger_fields(form)
+        p["EMAIL"] = p["EMAIL"].lower()  # login looks accounts up in lower case
+        if age_on(p["BIRTH_DATE"], date.today()) < 18:
+            raise Invalid("You must be 18 or older to create an account.")
+        password = form.get("password") or ""
+        if not password_ok(password):
+            raise Invalid(f"Password is not strong enough. {PASSWORD_RULE}")
+        if password != form.get("password2"):
+            raise Invalid("The two passwords do not match.")
+        record_login_failure(key)  # counts every attempt that reaches the database
+        pw_hash = hash_password(password)
+
+        def work(cur):
+            # Always a new passenger: linking an existing one by e-mail would let
+            # anyone who knows that e-mail take over the passenger's profile.
+            cur.execute(PASSENGER_INSERT, p)
+            cur.execute("INSERT INTO XAA_USER (EMAIL, PASSWORD_HASH, USER_ROLE, PASSENGER_ID, DISPLAY_NAME, LAST_LOGIN) "
+                        "VALUES (%s, %s, 'CUSTOMER', %s, %s, NOW())",
+                        (p["EMAIL"], pw_hash, cur.lastrowid, f"{p['FIRST_NAME']} {p['LAST_NAME']}"[:80]))
+            return cur.lastrowid
+
+        uid = db.run_with_retry(work)
+    except Invalid as e:
+        return _signup_page(request, form, nxt, str(e), 400)
+    except db.AppError as e:
+        return _signup_page(request, form, nxt, str(e), 409)
+    except pymysql.err.MySQLError as e:
+        if e.args and e.args[0] == 1062:  # XAA_USER_EMAIL_UK; the passenger row is rolled back too
+            return _signup_page(request, form, nxt, "An account with this e-mail already exists. Sign in instead.", 409)
+        return _signup_page(request, form, nxt, db.friendly_db_error(e), 400)
+    start_session(request, {"USER_ID": uid, "USER_ROLE": "CUSTOMER"})
+    flash(request, f"Welcome aboard, {p['FIRST_NAME']}! Your account is ready.")
+    return redirect(nxt)
 
 
 # ===================================================================== search
