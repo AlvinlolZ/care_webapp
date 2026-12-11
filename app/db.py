@@ -23,8 +23,10 @@ DB_CONFIG = dict(
     cursorclass=pymysql.cursors.DictCursor,
     autocommit=True,
 )
-# Remote hosts (e.g. Azure) require TLS; local MySQL doesn't
-if DB_CONFIG["host"] not in ("localhost", "127.0.0.1"):
+# Remote hosts (e.g. Azure) require TLS; local MySQL doesn't.
+# CARE_DB_SSL=0/1 overrides (e.g. 0 for the docker-compose "db" container).
+_ssl = os.environ.get("CARE_DB_SSL")
+if _ssl == "1" or (_ssl is None and DB_CONFIG["host"] not in ("localhost", "127.0.0.1")):
     DB_CONFIG["ssl"] = {"check_hostname": True}
 
 # MySQL error codes we treat specially

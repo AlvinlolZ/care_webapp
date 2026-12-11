@@ -1,0 +1,4 @@
+docker compose up -d --build     # start (or rebuild after code changes)
+docker compose logs -f app       # app logs
+docker compose down              # stop, keep data
+docker compose down -v           # stop and wipe DB; next `up` reruns part2_app.sql
