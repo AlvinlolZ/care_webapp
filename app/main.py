@@ -56,7 +56,7 @@ app.add_middleware(
     session_cookie="care_session",
     max_age=2 * 60 * 60,
     same_site="lax",
-    https_only=False,  # set True when served over HTTPS
+    https_only=os.environ.get("CARE_HTTPS") == "1",  # set on EC2, where nginx serves HTTPS
 )
 
 CSP = (

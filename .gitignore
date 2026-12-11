@@ -8,3 +8,4 @@ venv/
 .idea/
 .vscode/
 .playwright-mcp
+db_pass.txt
