@@ -1,0 +1,566 @@
+{
+  "executed_at_utc": "2026-12-12T05:00:31.856298+00:00",
+  "commit": "283273b7bb9090df3b49ac7b868a90d1ed10b285",
+  "working_tree_changes": "",
+  "python": "3.12.14",
+  "mysql": "9.5.0",
+  "exit_status": 0,
+  "tests": [
+    {
+      "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/-/login]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.0055
+    },
+    {
+      "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips-/login]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.0028
+    },
+    {
+      "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips/100001/checkout-/login]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.0025
+    },
+    {
+      "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips/100001/addons-/login]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.0029
+    },
+    {
+      "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips/100001/receipt/1-/login]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.0024
+    },
+    {
+      "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/admin-/admin/login]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.0052
+    },
+    {
+      "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/admin/t/payments-/admin/login]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.0027
+    },
+    {
+      "test": "tests/integration/test_access.py::test_roles_reject_cross_portal_reads_and_writes[customer-/admin/t/packages-/admin/t/packages/new-/trips]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.3609
+    },
+    {
+      "test": "tests/integration/test_access.py::test_roles_reject_cross_portal_reads_and_writes[admin-/trips-/book/100001-/admin]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.3371
+    },
+    {
+      "test": "tests/integration/test_access.py::test_owner_read_matrix_and_other_owner_denials",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.3644
+    },
+    {
+      "test": "tests/integration/test_access.py::test_receipt_id_must_belong_to_the_owned_group",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.0174
+    },
+    {
+      "test": "tests/integration/test_access.py::test_foreign_payment_and_guest_edit_are_rejected_without_mutation",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.1763
+    },
+    {
+      "test": "tests/integration/test_access.py::test_owner_can_edit_the_same_guest_form",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.2849
+    },
+    {
+      "test": "tests/integration/test_access.py::test_missing_or_invalid_csrf_rejects_valid_owner_form[None]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.0933
+    },
+    {
+      "test": "tests/integration/test_access.py::test_missing_or_invalid_csrf_rejects_valid_owner_form[invalid-test-token]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.1052
+    },
+    {
+      "test": "tests/integration/test_access.py::test_logout_requires_authentication_again[customer-/logout-/trips-/trips]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.3235
+    },
+    {
+      "test": "tests/integration/test_access.py::test_logout_requires_authentication_again[admin-/admin/logout-/admin-/admin]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.3595
+    },
+    {
+      "test": "tests/integration/test_access.py::test_login_sql_injection_does_not_create_authenticated_session",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.0263
+    },
+    {
+      "test": "tests/integration/test_access.py::test_search_sql_injection_is_literal_not_a_query",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.2255
+    },
+    {
+      "test": "tests/integration/test_access.py::test_reflected_xss_search_marker_is_escaped",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.2138
+    },
+    {
+      "test": "tests/integration/test_access.py::test_admin_crud_and_stored_xss_are_safe_on_both_portals",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.539
+    }
+  ],
+  "cases": [
+    {
+      "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/-/login]",
+      "case": "anonymous:/",
+      "expected": {
+        "status": 303,
+        "login": "/login"
+      },
+      "actual": {
+        "status": 303,
+        "redirect": "/login?next=/",
+        "response_bytes": 0
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips-/login]",
+      "case": "anonymous:/trips",
+      "expected": {
+        "status": 303,
+        "login": "/login"
+      },
+      "actual": {
+        "status": 303,
+        "redirect": "/login?next=/trips",
+        "response_bytes": 0
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips/100001/checkout-/login]",
+      "case": "anonymous:/trips/100001/checkout",
+      "expected": {
+        "status": 303,
+        "login": "/login"
+      },
+      "actual": {
+        "status": 303,
+        "redirect": "/login?next=/trips/100001/checkout",
+        "response_bytes": 0
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips/100001/addons-/login]",
+      "case": "anonymous:/trips/100001/addons",
+      "expected": {
+        "status": 303,
+        "login": "/login"
+      },
+      "actual": {
+        "status": 303,
+        "redirect": "/login?next=/trips/100001/addons",
+        "response_bytes": 0
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips/100001/receipt/1-/login]",
+      "case": "anonymous:/trips/100001/receipt/1",
+      "expected": {
+        "status": 303,
+        "login": "/login"
+      },
+      "actual": {
+        "status": 303,
+        "redirect": "/login?next=/trips/100001/receipt/1",
+        "response_bytes": 0
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/admin-/admin/login]",
+      "case": "anonymous:/admin",
+      "expected": {
+        "status": 303,
+        "login": "/admin/login"
+      },
+      "actual": {
+        "status": 303,
+        "redirect": "/admin/login?next=/admin",
+        "response_bytes": 0
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/admin/t/payments-/admin/login]",
+      "case": "anonymous:/admin/t/payments",
+      "expected": {
+        "status": 303,
+        "login": "/admin/login"
+      },
+      "actual": {
+        "status": 303,
+        "redirect": "/admin/login?next=/admin/t/payments",
+        "response_bytes": 0
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_roles_reject_cross_portal_reads_and_writes[customer-/admin/t/packages-/admin/t/packages/new-/trips]",
+      "case": "cross-role:customer",
+      "expected": {
+        "read": 403,
+        "write": 403,
+        "database_changed": false
+      },
+      "actual": {
+        "read": 403,
+        "write": 403,
+        "database_changed": false
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_roles_reject_cross_portal_reads_and_writes[admin-/trips-/book/100001-/admin]",
+      "case": "cross-role:admin",
+      "expected": {
+        "read": 403,
+        "write": 403,
+        "database_changed": false
+      },
+      "actual": {
+        "read": 403,
+        "write": 403,
+        "database_changed": false
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_owner_read_matrix_and_other_owner_denials",
+      "case": "owner-read-matrix",
+      "expected": {
+        "own": 200,
+        "foreign_direct": 404,
+        "foreign_list_option": false
+      },
+      "actual": {
+        "requests": [
+          {
+            "own_request": "/trips/100281/checkout",
+            "own_status": 200,
+            "foreign_request": "/trips/100282/checkout",
+            "foreign_status": 404
+          },
+          {
+            "own_request": "/trips/100281/addons",
+            "own_status": 200,
+            "foreign_request": "/trips/100282/addons",
+            "foreign_status": 404
+          },
+          {
+            "own_request": "/trips/100281/receipt/100561",
+            "own_status": 200,
+            "foreign_request": "/trips/100282/receipt/100562",
+            "foreign_status": 404
+          }
+        ],
+        "foreign_list_status": 200,
+        "foreign_list_option": false
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_receipt_id_must_belong_to_the_owned_group",
+      "case": "receipt-cross-group",
+      "expected": {
+        "status": 404
+      },
+      "actual": {
+        "request": "/trips/100281/receipt/100562",
+        "status": 404
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_foreign_payment_and_guest_edit_are_rejected_without_mutation",
+      "case": "foreign-write-matrix",
+      "expected": {
+        "payment": 404,
+        "edit": 404,
+        "unchanged": true
+      },
+      "actual": {
+        "payment": 404,
+        "edit": 404,
+        "before": {
+          "group": {
+            "GROUP_ID": 100282,
+            "TRIP_ID": 100021,
+            "BOOKED_BY": 100003
+          },
+          "bookings": [
+            {
+              "BOOKING_ID": 100562,
+              "ROOM_NO": "1002",
+              "GROUP_ID": 100282
+            }
+          ],
+          "guests": [
+            {
+              "BOOKING_ID": 100562,
+              "PASSENGER_ID": 101042,
+              "p.PASSENGER_ID": 101042,
+              "FIRST_NAME": "OtherAccessGuest",
+              "MIDDLE_NAME": null,
+              "LAST_NAME": "Validation",
+              "BIRTH_DATE": "1985-01-01",
+              "GENDER": "F",
+              "NATIONALITY": "American",
+              "EMAIL": "guest100003@example.com",
+              "PHONE": "+1-202-555-0003",
+              "STREET": "104 Sample Avenue",
+              "CITY": "Sample City",
+              "REGION": "New York",
+              "COUNTRY": "United States",
+              "POSTAL_CODE": "20004"
+            }
+          ],
+          "purchases": [],
+          "payments": [
+            {
+              "PAYMENT_ID": 100562,
+              "PAYMENT_DATE": "2026-12-12 00:00:24",
+              "AMOUNT": "5.00",
+              "METHOD": "Credit Card",
+              "GROUP_ID": 100282
+            }
+          ],
+          "balance": {
+            "GROUP_ID": 100282,
+            "TRIP_ID": 100021,
+            "BOOKED_BY": 100003,
+            "ROOMS": 1,
+            "GUESTS": 1,
+            "ROOM_TOTAL": "2205.00",
+            "PACKAGE_TOTAL": "0.00",
+            "BILLED": "2205.00",
+            "PAID": "5.00"
+          }
+        },
+        "after": {
+          "group": {
+            "GROUP_ID": 100282,
+            "TRIP_ID": 100021,
+            "BOOKED_BY": 100003
+          },
+          "bookings": [
+            {
+              "BOOKING_ID": 100562,
+              "ROOM_NO": "1002",
+              "GROUP_ID": 100282
+            }
+          ],
+          "guests": [
+            {
+              "BOOKING_ID": 100562,
+              "PASSENGER_ID": 101042,
+              "p.PASSENGER_ID": 101042,
+              "FIRST_NAME": "OtherAccessGuest",
+              "MIDDLE_NAME": null,
+              "LAST_NAME": "Validation",
+              "BIRTH_DATE": "1985-01-01",
+              "GENDER": "F",
+              "NATIONALITY": "American",
+              "EMAIL": "guest100003@example.com",
+              "PHONE": "+1-202-555-0003",
+              "STREET": "104 Sample Avenue",
+              "CITY": "Sample City",
+              "REGION": "New York",
+              "COUNTRY": "United States",
+              "POSTAL_CODE": "20004"
+            }
+          ],
+          "purchases": [],
+          "payments": [
+            {
+              "PAYMENT_ID": 100562,
+              "PAYMENT_DATE": "2026-12-12 00:00:24",
+              "AMOUNT": "5.00",
+              "METHOD": "Credit Card",
+              "GROUP_ID": 100282
+            }
+          ],
+          "balance": {
+            "GROUP_ID": 100282,
+            "TRIP_ID": 100021,
+            "BOOKED_BY": 100003,
+            "ROOMS": 1,
+            "GUESTS": 1,
+            "ROOM_TOTAL": "2205.00",
+            "PACKAGE_TOTAL": "0.00",
+            "BILLED": "2205.00",
+            "PAID": "5.00"
+          }
+        }
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_owner_can_edit_the_same_guest_form",
+      "case": "owner-edit-positive-control",
+      "expected": {
+        "status": 303,
+        "first_name": "AllowedOwnerEdit",
+        "balance_unchanged": true
+      },
+      "actual": {
+        "status": 303,
+        "first_name": "AllowedOwnerEdit",
+        "balance_unchanged": true
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_missing_or_invalid_csrf_rejects_valid_owner_form[None]",
+      "case": "csrf:missing",
+      "expected": {
+        "status": 400,
+        "unchanged": true
+      },
+      "actual": {
+        "status": 400,
+        "unchanged": true
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_missing_or_invalid_csrf_rejects_valid_owner_form[invalid-test-token]",
+      "case": "csrf:invalid",
+      "expected": {
+        "status": 400,
+        "unchanged": true
+      },
+      "actual": {
+        "status": 400,
+        "unchanged": true
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_logout_requires_authentication_again[customer-/logout-/trips-/trips]",
+      "case": "logout:customer",
+      "expected": {
+        "before": 200,
+        "after": 303
+      },
+      "actual": {
+        "before": 200,
+        "logout": 303,
+        "after": 303,
+        "redirect": "/login?next=/trips"
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_logout_requires_authentication_again[admin-/admin/logout-/admin-/admin]",
+      "case": "logout:admin",
+      "expected": {
+        "before": 200,
+        "after": 303
+      },
+      "actual": {
+        "before": 200,
+        "logout": 303,
+        "after": 303,
+        "redirect": "/admin/login?next=/admin"
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_login_sql_injection_does_not_create_authenticated_session",
+      "case": "login-sql-injection",
+      "expected": {
+        "login": 401,
+        "protected": 303,
+        "users_unchanged": true
+      },
+      "actual": {
+        "login": 401,
+        "protected": 303,
+        "users_unchanged": true
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_search_sql_injection_is_literal_not_a_query",
+      "case": "search-sql-injection",
+      "expected": {
+        "status": 200,
+        "matches": 0,
+        "passengers_unchanged": true
+      },
+      "actual": {
+        "status": 200,
+        "matches": 0,
+        "passengers_before": 1040,
+        "passengers_after": 1040
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_reflected_xss_search_marker_is_escaped",
+      "case": "reflected-xss",
+      "expected": {
+        "status": 200,
+        "marker_escaped": true,
+        "active_script": false
+      },
+      "actual": {
+        "status": 200,
+        "marker_escaped": true,
+        "active_script": false,
+        "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+      }
+    },
+    {
+      "test": "tests/integration/test_access.py::test_admin_crud_and_stored_xss_are_safe_on_both_portals",
+      "case": "admin-crud-and-stored-xss",
+      "expected": {
+        "create": 303,
+        "edit": 303,
+        "delete": 303,
+        "escaped_on_both_portals": true
+      },
+      "actual": {
+        "create": 303,
+        "edit": 303,
+        "delete": 303,
+        "package_id": 100011,
+        "inserted": {
+          "PACKAGE_ID": 100011,
+          "PACKAGE_NAME": "<script>window.careXss=1</script>",
+          "PRICE": "19.99",
+          "PRICE_BASIS": "Per Trip",
+          "MIN_AGE": "5"
+        },
+        "updated": {
+          "PACKAGE_ID": 100011,
+          "PACKAGE_NAME": "Access CRUD Edited",
+          "PRICE": "29.99",
+          "PRICE_BASIS": "Per Trip",
+          "MIN_AGE": "5"
+        },
+        "deleted": true,
+        "escaped_on_both_portals": true
+      }
+    }
+  ]
+}

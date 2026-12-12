@@ -1,0 +1,37 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- <venv>/bin/python
+cachedir: .pytest_cache
+rootdir: <checkout>
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 21 items
+
+tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/-/login] PASSED [  4%]
+tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips-/login] PASSED [  9%]
+tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips/100001/checkout-/login] PASSED [ 14%]
+tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips/100001/addons-/login] PASSED [ 19%]
+tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips/100001/receipt/1-/login] PASSED [ 23%]
+tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/admin-/admin/login] PASSED [ 28%]
+tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/admin/t/payments-/admin/login] PASSED [ 33%]
+tests/integration/test_access.py::test_roles_reject_cross_portal_reads_and_writes[customer-/admin/t/packages-/admin/t/packages/new-/trips] PASSED [ 38%]
+tests/integration/test_access.py::test_roles_reject_cross_portal_reads_and_writes[admin-/trips-/book/100001-/admin] PASSED [ 42%]
+tests/integration/test_access.py::test_owner_read_matrix_and_other_owner_denials PASSED [ 47%]
+tests/integration/test_access.py::test_receipt_id_must_belong_to_the_owned_group PASSED [ 52%]
+tests/integration/test_access.py::test_foreign_payment_and_guest_edit_are_rejected_without_mutation PASSED [ 57%]
+tests/integration/test_access.py::test_owner_can_edit_the_same_guest_form PASSED [ 61%]
+tests/integration/test_access.py::test_missing_or_invalid_csrf_rejects_valid_owner_form[None] PASSED [ 66%]
+tests/integration/test_access.py::test_missing_or_invalid_csrf_rejects_valid_owner_form[invalid-test-token] PASSED [ 71%]
+tests/integration/test_access.py::test_logout_requires_authentication_again[customer-/logout-/trips-/trips] PASSED [ 76%]
+tests/integration/test_access.py::test_logout_requires_authentication_again[admin-/admin/logout-/admin-/admin] PASSED [ 80%]
+tests/integration/test_access.py::test_login_sql_injection_does_not_create_authenticated_session PASSED [ 85%]
+tests/integration/test_access.py::test_search_sql_injection_is_literal_not_a_query PASSED [ 90%]
+tests/integration/test_access.py::test_reflected_xss_search_marker_is_escaped PASSED [ 95%]
+tests/integration/test_access.py::test_admin_crud_and_stored_xss_are_safe_on_both_portals PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/-/login]
+  <venv>/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 21 passed, 1 warning in 14.78s ========================
