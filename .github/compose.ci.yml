@@ -3,6 +3,20 @@ services:
   app:
     ports: !override
       - "127.0.0.1:18080:8000"
+    # The port can accept a connection before Uvicorn has finished startup.
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          from urllib.request import urlopen
+          with urlopen("http://127.0.0.1:8000/health", timeout=2) as response:
+              if response.read() != b"ok":
+                  raise SystemExit(1)
+      interval: 2s
+      timeout: 4s
+      retries: 30
   db:
     ports: !override
       - "127.0.0.1:23307:3306"
