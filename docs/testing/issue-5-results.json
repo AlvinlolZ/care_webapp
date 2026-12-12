@@ -1,6 +1,6 @@
 {
-  "executed_at_utc": "2026-12-12T05:00:31.856298+00:00",
-  "commit": "283273b7bb9090df3b49ac7b868a90d1ed10b285",
+  "executed_at_utc": "2026-12-12T05:04:20.776708+00:00",
+  "commit": "90089c94916e4dff2e92bd8e99332d664716bf63",
   "working_tree_changes": "",
   "python": "3.12.14",
   "mysql": "9.5.0",
@@ -10,25 +10,25 @@
       "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/-/login]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.0055
+      "duration_seconds": 0.0059
     },
     {
       "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips-/login]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.0028
+      "duration_seconds": 0.0029
     },
     {
       "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips/100001/checkout-/login]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.0025
+      "duration_seconds": 0.0024
     },
     {
       "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips/100001/addons-/login]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.0029
+      "duration_seconds": 0.0031
     },
     {
       "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/trips/100001/receipt/1-/login]",
@@ -40,97 +40,97 @@
       "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/admin-/admin/login]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.0052
+      "duration_seconds": 0.0067
     },
     {
       "test": "tests/integration/test_access.py::test_anonymous_requests_redirect_without_protected_content[/admin/t/payments-/admin/login]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.0027
+      "duration_seconds": 0.0032
     },
     {
       "test": "tests/integration/test_access.py::test_roles_reject_cross_portal_reads_and_writes[customer-/admin/t/packages-/admin/t/packages/new-/trips]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.3609
+      "duration_seconds": 0.3856
     },
     {
       "test": "tests/integration/test_access.py::test_roles_reject_cross_portal_reads_and_writes[admin-/trips-/book/100001-/admin]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.3371
+      "duration_seconds": 0.4239
     },
     {
       "test": "tests/integration/test_access.py::test_owner_read_matrix_and_other_owner_denials",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.3644
+      "duration_seconds": 0.5066
     },
     {
       "test": "tests/integration/test_access.py::test_receipt_id_must_belong_to_the_owned_group",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.0174
+      "duration_seconds": 0.0198
     },
     {
       "test": "tests/integration/test_access.py::test_foreign_payment_and_guest_edit_are_rejected_without_mutation",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.1763
+      "duration_seconds": 0.2135
     },
     {
       "test": "tests/integration/test_access.py::test_owner_can_edit_the_same_guest_form",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.2849
+      "duration_seconds": 0.3799
     },
     {
       "test": "tests/integration/test_access.py::test_missing_or_invalid_csrf_rejects_valid_owner_form[None]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.0933
+      "duration_seconds": 0.097
     },
     {
       "test": "tests/integration/test_access.py::test_missing_or_invalid_csrf_rejects_valid_owner_form[invalid-test-token]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.1052
+      "duration_seconds": 0.119
     },
     {
       "test": "tests/integration/test_access.py::test_logout_requires_authentication_again[customer-/logout-/trips-/trips]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.3235
+      "duration_seconds": 0.3463
     },
     {
       "test": "tests/integration/test_access.py::test_logout_requires_authentication_again[admin-/admin/logout-/admin-/admin]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.3595
+      "duration_seconds": 0.3664
     },
     {
       "test": "tests/integration/test_access.py::test_login_sql_injection_does_not_create_authenticated_session",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.0263
+      "duration_seconds": 0.024
     },
     {
       "test": "tests/integration/test_access.py::test_search_sql_injection_is_literal_not_a_query",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.2255
+      "duration_seconds": 0.2318
     },
     {
       "test": "tests/integration/test_access.py::test_reflected_xss_search_marker_is_escaped",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.2138
+      "duration_seconds": 0.2157
     },
     {
       "test": "tests/integration/test_access.py::test_admin_crud_and_stored_xss_are_safe_on_both_portals",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.539
+      "duration_seconds": 0.5348
     }
   ],
   "cases": [
@@ -345,7 +345,7 @@
           "payments": [
             {
               "PAYMENT_ID": 100562,
-              "PAYMENT_DATE": "2026-12-12 00:00:24",
+              "PAYMENT_DATE": "2026-12-12 00:04:12",
               "AMOUNT": "5.00",
               "METHOD": "Credit Card",
               "GROUP_ID": 100282
@@ -400,7 +400,7 @@
           "payments": [
             {
               "PAYMENT_ID": 100562,
-              "PAYMENT_DATE": "2026-12-12 00:00:24",
+              "PAYMENT_DATE": "2026-12-12 00:04:12",
               "AMOUNT": "5.00",
               "METHOD": "Credit Card",
               "GROUP_ID": 100282

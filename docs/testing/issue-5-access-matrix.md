@@ -4,10 +4,10 @@ The production login, session, role checks, ownership checks, CSRF validation an
 
 - Issue: https://github.com/AlvinlolZ/care_webapp/issues/5
 - Tested application baseline: `ec83f20f3e42ad430ace48a7fc585bd6474958f7` (`main`); PR #1 is not included.
-- Tested test-suite commit: `283273b7bb9090df3b49ac7b868a90d1ed10b285` with a clean working tree.
-- Executed at: `2026-12-12T05:00:31.856298+00:00`.
+- Tested test-suite commit: `90089c94916e4dff2e92bd8e99332d664716bf63` with a clean working tree.
+- Executed at: `2026-12-12T05:04:20.776708+00:00`.
 - Environment: Python `3.12.14`, MySQL `9.5.0`, FastAPI TestClient with real MySQL connections and stored procedures.
-- Result: **21 passed, 0 failed, 0 skipped**, in **14.78 seconds**.
+- Result: **21 passed, 0 failed, 0 skipped**, in **17.30 seconds**.
 - One upstream Starlette warning recommends migrating TestClient from `httpx` to `httpx2`; it did not fail a test.
 
 ## Reproduce

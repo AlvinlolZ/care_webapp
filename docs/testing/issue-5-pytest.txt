@@ -34,4 +34,4 @@ tests/integration/test_access.py::test_anonymous_requests_redirect_without_prote
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 21 passed, 1 warning in 14.78s ========================
+======================== 21 passed, 1 warning in 17.30s ========================
