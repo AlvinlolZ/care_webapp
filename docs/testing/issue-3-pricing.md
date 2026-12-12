@@ -4,7 +4,7 @@ Related issue: https://github.com/AlvinlolZ/care_webapp/issues/3
 
 ## Executed result
 
-**8 passed, 0 failed** in 9.73 seconds on 2026-12-12 (America/New_York).
+**8 passed, 0 failed** in 11.58 seconds on 2026-12-12 (America/New_York).
 The only warning is Starlette's upstream deprecation notice about its httpx-based
 TestClient. No production pricing defect was found in these cases.
 
@@ -16,7 +16,8 @@ TestClient. No production pricing defect was found in these cases.
   `sql/part2_app.sql`; cleanup drops only that schema.
 - [Machine-readable results](issue-3-results.json) retain the execution commit,
   working-tree state, HTTP statuses, expected/actual values, and SQL rows.
-  The final capture runs the committed test file on the shared booking-test base.
+  The final capture ran committed test code `f63f6bd` with a clean working tree.
+  [Actual pytest output](issue-3-pytest.txt) is included.
 - Scope: HTTP form submissions and assertions on rendered passenger/admin HTML,
   plus live SQL reads. No browser screenshot, JavaScript interaction, or visual
   layout audit is claimed. MySQL 8 was not executed in this run.
