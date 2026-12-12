@@ -1,0 +1,8 @@
+# Keep test services local to the runner, off the normal developer ports.
+services:
+  app:
+    ports: !override
+      - "127.0.0.1:18080:8000"
+  db:
+    ports: !override
+      - "127.0.0.1:23307:3306"

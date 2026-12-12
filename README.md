@@ -162,3 +162,5 @@ You only need these if your MySQL isn't the default. Set them before `uvicorn`:
 | `CARE_DB_NAME` | `pds` |
 
 For how the app is built and how it works inside, see [`HOW_IT_WORKS.md`](HOW_IT_WORKS.md).
+
+For GitHub Actions test coverage, manual releases and optional automatic deployment to EC2, see [CARE tests and EC2 releases](docs/deployment.md).
