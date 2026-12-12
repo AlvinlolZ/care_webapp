@@ -1,0 +1,267 @@
+{
+  "executed_at_utc": "2026-12-12T05:01:15.693774+00:00",
+  "commit": "94aa91d48a861f4bd37dc014ee4f67250799b78f",
+  "working_tree_changes": "",
+  "python": "3.12.14",
+  "mysql": "9.5.0",
+  "exit_status": 0,
+  "tests": [
+    {
+      "test": "tests/integration/test_booking.py::test_booking_persists_across_customer_and_admin[one-room]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 1.2343
+    },
+    {
+      "test": "tests/integration/test_booking.py::test_booking_persists_across_customer_and_admin[two-rooms]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 1.1366
+    },
+    {
+      "test": "tests/integration/test_booking.py::test_capacity_rejection_leaves_all_tables_unchanged",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.39
+    },
+    {
+      "test": "tests/integration/test_booking.py::test_stale_room_selection_cannot_create_second_booking",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.6308
+    },
+    {
+      "test": "tests/integration/test_booking.py::test_concurrent_booking_has_one_winner_and_no_partial_loser",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.6334
+    },
+    {
+      "test": "tests/integration/test_booking.py::test_database_failure_after_inserts_rolls_back_entire_booking",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.3819
+    },
+    {
+      "test": "tests/integration/test_booking.py::test_actual_innodb_deadlock_is_retried_without_lost_updates",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.1914
+    }
+  ],
+  "cases": [
+    {
+      "test": "tests/integration/test_booking.py::test_booking_persists_across_customer_and_admin[one-room]",
+      "case": "booking-1-room",
+      "expected": {
+        "XAA_TRAVEL_GROUP": 1,
+        "XAA_BOOKING": 1,
+        "XAA_PASSENGER": 0,
+        "XAA_GUEST": 1,
+        "XAA_PURCHASE": 1,
+        "XAA_PAYMENT": 0
+      },
+      "actual": {
+        "group_id": 100281,
+        "owner": {
+          "TRIP_ID": 100021,
+          "BOOKED_BY": 100002
+        },
+        "row_delta": {
+          "XAA_TRAVEL_GROUP": 1,
+          "XAA_BOOKING": 1,
+          "XAA_PASSENGER": 0,
+          "XAA_GUEST": 1,
+          "XAA_PURCHASE": 1,
+          "XAA_PAYMENT": 0
+        },
+        "linked_guests": [
+          {
+            "ROOM_NO": "1001",
+            "PASSENGER_ID": 100001
+          }
+        ],
+        "customer_refresh_http": [
+          200,
+          200
+        ],
+        "admin_http": 200
+      }
+    },
+    {
+      "test": "tests/integration/test_booking.py::test_booking_persists_across_customer_and_admin[two-rooms]",
+      "case": "booking-2-room",
+      "expected": {
+        "XAA_TRAVEL_GROUP": 1,
+        "XAA_BOOKING": 2,
+        "XAA_PASSENGER": 1,
+        "XAA_GUEST": 2,
+        "XAA_PURCHASE": 1,
+        "XAA_PAYMENT": 0
+      },
+      "actual": {
+        "group_id": 100281,
+        "owner": {
+          "TRIP_ID": 100021,
+          "BOOKED_BY": 100002
+        },
+        "row_delta": {
+          "XAA_TRAVEL_GROUP": 1,
+          "XAA_BOOKING": 2,
+          "XAA_PASSENGER": 1,
+          "XAA_GUEST": 2,
+          "XAA_PURCHASE": 1,
+          "XAA_PAYMENT": 0
+        },
+        "linked_guests": [
+          {
+            "ROOM_NO": "1001",
+            "PASSENGER_ID": 100001
+          },
+          {
+            "ROOM_NO": "1002",
+            "PASSENGER_ID": 101041
+          }
+        ],
+        "customer_refresh_http": [
+          200,
+          200
+        ],
+        "admin_http": 200
+      }
+    },
+    {
+      "test": "tests/integration/test_booking.py::test_capacity_rejection_leaves_all_tables_unchanged",
+      "case": "capacity",
+      "expected": {
+        "GET": 303,
+        "POST": 400,
+        "tables": {
+          "XAA_TRAVEL_GROUP": 280,
+          "XAA_BOOKING": 560,
+          "XAA_PASSENGER": 1040,
+          "XAA_GUEST": 1040,
+          "XAA_PURCHASE": 3880,
+          "XAA_PAYMENT": 560
+        }
+      },
+      "actual": {
+        "GET": 303,
+        "POST": 400,
+        "tables": {
+          "XAA_TRAVEL_GROUP": 280,
+          "XAA_BOOKING": 560,
+          "XAA_PASSENGER": 1040,
+          "XAA_GUEST": 1040,
+          "XAA_PURCHASE": 3880,
+          "XAA_PAYMENT": 560
+        }
+      }
+    },
+    {
+      "test": "tests/integration/test_booking.py::test_stale_room_selection_cannot_create_second_booking",
+      "case": "stale-selection",
+      "expected": {
+        "second_post": 400,
+        "tables": {
+          "XAA_TRAVEL_GROUP": 281,
+          "XAA_BOOKING": 561,
+          "XAA_PASSENGER": 1041,
+          "XAA_GUEST": 1041,
+          "XAA_PURCHASE": 3880,
+          "XAA_PAYMENT": 560
+        }
+      },
+      "actual": {
+        "winning_group": 100281,
+        "second_post": 400,
+        "tables": {
+          "XAA_TRAVEL_GROUP": 281,
+          "XAA_BOOKING": 561,
+          "XAA_PASSENGER": 1041,
+          "XAA_GUEST": 1041,
+          "XAA_PURCHASE": 3880,
+          "XAA_PAYMENT": 560
+        }
+      }
+    },
+    {
+      "test": "tests/integration/test_booking.py::test_concurrent_booking_has_one_winner_and_no_partial_loser",
+      "case": "concurrent-room",
+      "expected": {
+        "statuses": [
+          303,
+          400
+        ],
+        "bookings": 1
+      },
+      "actual": {
+        "statuses": [
+          303,
+          400
+        ],
+        "bookings": 1,
+        "row_delta": {
+          "XAA_TRAVEL_GROUP": 1,
+          "XAA_BOOKING": 1,
+          "XAA_PASSENGER": 1,
+          "XAA_GUEST": 1,
+          "XAA_PURCHASE": 0,
+          "XAA_PAYMENT": 0
+        }
+      }
+    },
+    {
+      "test": "tests/integration/test_booking.py::test_database_failure_after_inserts_rolls_back_entire_booking",
+      "case": "transaction-rollback",
+      "expected": {
+        "status": 400,
+        "tables": {
+          "XAA_TRAVEL_GROUP": 280,
+          "XAA_BOOKING": 560,
+          "XAA_PASSENGER": 1040,
+          "XAA_GUEST": 1040,
+          "XAA_PURCHASE": 3880,
+          "XAA_PAYMENT": 560
+        }
+      },
+      "actual": {
+        "status": 400,
+        "tables": {
+          "XAA_TRAVEL_GROUP": 280,
+          "XAA_BOOKING": 560,
+          "XAA_PASSENGER": 1040,
+          "XAA_GUEST": 1040,
+          "XAA_PURCHASE": 3880,
+          "XAA_PAYMENT": 560
+        }
+      }
+    },
+    {
+      "test": "tests/integration/test_booking.py::test_actual_innodb_deadlock_is_retried_without_lost_updates",
+      "case": "real-deadlock-retry",
+      "expected": {
+        "mysql_error": 1213,
+        "successful_transactions": 2,
+        "increment_per_row": 2
+      },
+      "actual": {
+        "mysql_errors": [
+          1213
+        ],
+        "attempts": [
+          2,
+          1
+        ],
+        "before": {
+          "100001": 200,
+          "100002": 250
+        },
+        "after": {
+          "100001": 202,
+          "100002": 252
+        }
+      }
+    }
+  ]
+}

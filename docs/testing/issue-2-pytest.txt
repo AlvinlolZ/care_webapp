@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /private/tmp/care-pr-validation/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/xingjian/.codex/worktrees/care-issue-2/care_webapp
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 7 items
+
+tests/integration/test_booking.py::test_booking_persists_across_customer_and_admin[one-room] PASSED [ 14%]
+tests/integration/test_booking.py::test_booking_persists_across_customer_and_admin[two-rooms] PASSED [ 28%]
+tests/integration/test_booking.py::test_capacity_rejection_leaves_all_tables_unchanged PASSED [ 42%]
+tests/integration/test_booking.py::test_stale_room_selection_cannot_create_second_booking PASSED [ 57%]
+tests/integration/test_booking.py::test_concurrent_booking_has_one_winner_and_no_partial_loser PASSED [ 71%]
+tests/integration/test_booking.py::test_database_failure_after_inserts_rolls_back_entire_booking PASSED [ 85%]
+tests/integration/test_booking.py::test_actual_innodb_deadlock_is_retried_without_lost_updates PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/integration/test_booking.py::test_booking_persists_across_customer_and_admin[one-room]
+  /private/tmp/care-pr-validation/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 7 passed, 1 warning in 7.45s =========================
