@@ -22,9 +22,10 @@ def client():
 
 def check_signup(base):
     email = f"signup-test-{time.time_ns()}@example.com"
+    boundary = "éA1#" * 14 + "Ab"  # 58 characters, exactly 72 UTF-8 bytes
     good = dict(first_name="Zoë", last_name="O'Test", birth_date="1990-05-01", gender="F", nationality="Canadian",
                 phone="+1 555 010 0000", street="1 Test St", city="Toronto", region="ON", country="Canada",
-                postal_code="M5V 1A1", email=email.upper(), password="Sail#2026x", password2="Sail#2026x", next="/trips")
+                postal_code="M5V 1A1", email=email.upper(), password=boundary, password2=boundary, next="/trips")
 
     def call(c, path, data=None):
         try:
@@ -43,7 +44,8 @@ def check_signup(base):
         assert good["password"] not in html, "password echoed back"
 
     rejected("not strong enough", password="password", password2="password")
-    rejected("not strong enough", password="é1#" * 20, password2="é1#" * 20)  # 60 characters but 80 bytes
+    too_long = boundary + "1"
+    rejected("not strong enough", password=too_long, password2=too_long)
     rejected("do not match", password2="Other#2026")
     rejected("18 or older", birth_date=f"{time.localtime().tm_year - 10}-01-01")
     rejected("E-mail is not valid", email="nope")
