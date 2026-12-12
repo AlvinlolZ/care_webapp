@@ -1,6 +1,6 @@
 {
-  "executed_at_utc": "2026-12-12T05:00:43.896012+00:00",
-  "commit": "bddcdb70fc91d526270937f9c0106a4294338e5f",
+  "executed_at_utc": "2026-12-12T05:04:15.093885+00:00",
+  "commit": "c462ceef7a195be81cf31a9655bb8d455f998c43",
   "working_tree_changes": "",
   "python": "3.12.14",
   "mysql": "9.5.0",
@@ -10,61 +10,61 @@
       "test": "tests/integration/test_payments.py::test_partial_then_full_payment_persists_across_customer_and_admin",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 2.2183
+      "duration_seconds": 2.1686
     },
     {
       "test": "tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[0.00-Credit Card-Payment amount must be positive]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.3046
+      "duration_seconds": 0.4338
     },
     {
       "test": "tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[-1.00-Credit Card-Payment amount must be positive]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.2981
+      "duration_seconds": 0.3234
     },
     {
       "test": "tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[100.01-Credit Card-Payment is larger than the balance due]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.3112
+      "duration_seconds": 0.3953
     },
     {
       "test": "tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[10.00-Cash-Unsupported payment method]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.2931
+      "duration_seconds": 0.3288
     },
     {
       "test": "tests/integration/test_payments.py::test_concurrent_payments_cannot_overpay[1]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.0438
+      "duration_seconds": 0.0509
     },
     {
       "test": "tests/integration/test_payments.py::test_concurrent_payments_cannot_overpay[2]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.0453
+      "duration_seconds": 0.0499
     },
     {
       "test": "tests/integration/test_payments.py::test_concurrent_payments_cannot_overpay[3]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.0448
+      "duration_seconds": 0.05
     },
     {
       "test": "tests/integration/test_payments.py::test_lowering_bill_below_paid_rolls_back_guest_and_package_edits[paid0]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.3376
+      "duration_seconds": 0.407
     },
     {
       "test": "tests/integration/test_payments.py::test_lowering_bill_below_paid_rolls_back_guest_and_package_edits[paid1]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.3357
+      "duration_seconds": 0.4143
     }
   ],
   "cases": [
@@ -372,13 +372,13 @@
         },
         "results": [
           {
+            "result": "accepted",
+            "payment_id": 100561
+          },
+          {
             "result": "rejected",
             "code": 1644,
             "message": "Payment is larger than the balance due"
-          },
-          {
-            "result": "accepted",
-            "payment_id": 100561
           }
         ],
         "payments": [

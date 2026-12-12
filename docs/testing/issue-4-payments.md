@@ -7,7 +7,10 @@ pays the entire outstanding balance; staff can record partial payments through
 
 ## Result
 
-**10 tests passed in 11.53 seconds.** The committed evidence is
+Tested revision: `c462ceef7a195be81cf31a9655bb8d455f998c43` (clean working tree).
+[Actual pytest output](issue-4-pytest.txt).
+
+**10 tests passed in 13.34 seconds.** The committed evidence is
 [`issue-4-results.json`](issue-4-results.json). It includes execution time, exact
 tested revision, runtime versions, per-test status, payment IDs, before/after
 balances, SQL errors, and expected/actual results. The application baseline is
