@@ -1,7 +1,9 @@
 .secret_key
 .env
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.test-results/
 .venv/
 venv/
 .DS_Store
