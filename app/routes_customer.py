@@ -18,7 +18,6 @@ from .templating import templates
 
 router = APIRouter()
 
-MAX_GUESTS = 12
 MAX_SIGNUPS = 20  # per IP address per 5 minutes; a classroom may share one IP
 
 
@@ -51,13 +50,20 @@ def _int_or(v, default, lo=None, hi=None):
     return n
 
 
-def _parse_rooms(raw):
+def _parse_rooms(raw, limit):
+    """Keep the selection in order, or reject the entire list."""
+    if not raw:
+        return []
+    parts = raw.split(",", limit)
+    if len(parts) > limit:
+        raise Invalid("Too many rooms selected. Choose at most one room per guest.")
     out = []
-    for part in (raw or "").split(","):
+    for part in parts:
         part = part.strip()
-        if part.isdigit() and len(part) <= 4 and int(part) not in out:
-            out.append(int(part))
-    return out[:6]
+        if not (part.isascii() and part.isdigit() and len(part) <= 4) or int(part) in out:
+            raise Invalid("Invalid room selection. Please choose your rooms again.")
+        out.append(int(part))
+    return out
 
 
 def _owned_group(user, group_id):
@@ -255,7 +261,15 @@ def sailing(request: Request, trip_id: int, user=Depends(require_customer), adul
     grid = queries.rate_grid(trip_id)
     all_rooms = queries.trip_rooms(trip_id)
     free = {r["ROOM_NO"]: r for r in all_rooms if r["IS_FREE"]}
-    selected = [n for n in _parse_rooms(rooms) if n in free]
+    # Let guests remove excess rooms here, but never continue with too many.
+    try:
+        requested = _parse_rooms(rooms, len(all_rooms))
+    except Invalid as e:
+        flash(request, str(e), "err")
+        requested = []
+    selected = [n for n in requested if n in free]
+    if len(selected) != len(requested):
+        flash(request, "Some rooms are no longer available. Please check your selection.", "err")
     for g in grid:
         g["FREE"] = sum(1 for r in free.values() if r["TYPE_ID"] == g["TYPE_ID"])
     type_id = _int_or(type, None) if type else None
@@ -283,13 +297,16 @@ def _review_context(request, user, trip_id, a, c, room_ids):
     if not t or t["START_TIME"] <= datetime.now():
         return None
     free = {r["ROOM_NO"]: r for r in queries.trip_rooms(trip_id) if r["IS_FREE"]}
-    rooms = [free[n] for n in room_ids if n in free]
+    if not room_ids or any(n not in free for n in room_ids):
+        raise Invalid("A room is unavailable or was just booked. Please choose your rooms again.")
+    rooms = [free[n] for n in room_ids]
     me = db.query_one("SELECT * FROM XAA_PASSENGER WHERE PASSENGER_ID = %s", (user["PASSENGER_ID"],))
-    assign, left = [], [(r["ROOM_NO"], r["BEDS"]) for r in rooms]
-    for i in range(a + c):  # default room for each guest: fill rooms in order
-        while left and sum(1 for x in assign if x == left[0][0]) >= left[0][1]:
-            left.pop(0)
-        assign.append(left[0][0] if left else (rooms[0]["ROOM_NO"] if rooms else None))
+    # Fill in order, reserving at least one guest for every later room.
+    assign = []
+    for i, room in enumerate(rooms):
+        later_rooms = len(rooms) - i - 1
+        count = min(int(room["BEDS"]), a + c - len(assign) - later_rooms)
+        assign.extend([room["ROOM_NO"]] * count)
     est = sum((r["PRICE"] or 0) * t["NIGHTS"] * sum(1 for x in assign if x == r["ROOM_NO"]) for r in rooms)
     return {"t": t, "rooms": rooms, "adults": a, "children": c, "guests": a + c, "assign": assign,
             "estimate": est, "posted": False,
@@ -301,11 +318,15 @@ def _review_context(request, user, trip_id, a, c, room_ids):
 def review_page(request: Request, trip_id: int, user=Depends(require_customer),
                 adults: str = "2", children: str = "0", rooms: str = ""):
     a, c = _int_or(adults, 2, 1, 8), _int_or(children, 0, 0, 8)
-    ctx = _review_context(request, user, trip_id, a, c, _parse_rooms(rooms))
+    try:
+        ctx = _review_context(request, user, trip_id, a, c, _parse_rooms(rooms, a + c))
+    except Invalid as e:
+        flash(request, str(e), "err")
+        return redirect(f"/sailing/{trip_id}?adults={a}&children={c}")
     if not ctx:
         return _not_found(request)
-    if not ctx["rooms"] or sum(r["BEDS"] for r in ctx["rooms"]) < a + c:
-        flash(request, "Some rooms are no longer available. Please choose again.", "err")
+    if sum(r["BEDS"] for r in ctx["rooms"]) < a + c:
+        flash(request, "Please select enough beds for everyone in your group.", "err")
         return redirect(f"/sailing/{trip_id}?adults={a}&children={c}")
     ctx["form"] = FormData()
     return render(request, "review.html", ctx)
@@ -316,8 +337,14 @@ async def review_submit(request: Request, trip_id: int, user=Depends(require_cus
     form = await checked_form(request)
     a = _int_or(form.get("adults"), 2, 1, 8)
     c = _int_or(form.get("children"), 0, 0, 8)
-    room_ids = _parse_rooms(form.get("rooms"))
-    ctx = _review_context(request, user, trip_id, a, c, room_ids)
+    try:
+        room_ids = _parse_rooms(form.get("rooms"), a + c)
+        ctx = _review_context(request, user, trip_id, a, c, room_ids)
+    except Invalid as e:
+        return templates.TemplateResponse(request, "error.html", {
+            "title": "Check your room selection", "message": str(e),
+            "rooms_url": f"/sailing/{trip_id}?adults={a}&children={c}",
+        }, status_code=400)
     if not ctx:
         return _not_found(request)
     ctx["form"] = form
@@ -327,8 +354,6 @@ async def review_submit(request: Request, trip_id: int, user=Depends(require_cus
     me = ctx["me"]
     sail_day = ctx["t"]["START_TIME"]
     try:
-        if len(room_ids) != len(ctx["rooms"]) or not room_ids:
-            raise Invalid("One of your rooms was just booked by someone else. Please pick again.")
         guests = []
         for i in range(1, n_guests + 1):
             pre = f"g{i}_"
