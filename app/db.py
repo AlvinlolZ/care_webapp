@@ -12,6 +12,7 @@ from contextlib import contextmanager
 import pymysql
 import pymysql.cursors
 from dbutils.pooled_db import PooledDB
+from pymysql.constants import CR
 
 DB_CONFIG = dict(
     host=os.environ.get("CARE_DB_HOST", "localhost"),
@@ -37,6 +38,10 @@ RETRYABLE = {ER_LOCK_DEADLOCK, ER_LOCK_WAIT_TIMEOUT}
 
 class AppError(Exception):
     """An error whose message is safe to show to the user."""
+
+
+class PaymentUnconfirmed(AppError):
+    """A payment may have committed even though no receipt was received."""
 
 
 class Database:
@@ -113,17 +118,35 @@ def execute(sql, params=None):
 
 def call_proc(name, args):
     """Call a stored procedure. `name` is always a constant from our code."""
-    conn = connect()
-    try:
-        with conn.cursor() as cur:
+    with connect() as conn, conn.cursor() as cur:
+        # Let the pool reconnect a stale session only while the query is safe
+        # to repeat. The payment procedure commits internally, and its OUT
+        # parameters can only be read on the same session that ran the CALL.
+        cur.execute("SELECT 1")
+        with cur.no_failover():
             cur.callproc(name, args)
             # OUT parameters are read back as @_<name>_<index>
             cur.execute(
                 "SELECT " + ", ".join(f"@_{name}_{i}" for i in range(len(args)))
             )
             return list(cur.fetchone().values())
-    finally:
-        conn.close()  # returns it to the pool
+
+
+def record_payment(group_id, amount, method):
+    """Submit once. A lost reply must be reconciled against payment history."""
+    message = "We couldn't confirm this payment. Check payment history before trying again."
+    try:
+        payment_id = call_proc("XAA_SP_RECORD_PAYMENT", [group_id, amount, method, 0])[3]
+    except pymysql.err.MySQLError as exc:
+        code = exc.args[0] if exc.args else None
+        if isinstance(exc, pymysql.err.InterfaceError) or code in (
+            CR.CR_SERVER_GONE_ERROR, CR.CR_SERVER_LOST, CR.CR_SERVER_LOST_EXTENDED,
+        ):
+            raise PaymentUnconfirmed(message) from exc
+        raise
+    if not payment_id:
+        raise PaymentUnconfirmed(message)
+    return payment_id
 
 
 @contextmanager
