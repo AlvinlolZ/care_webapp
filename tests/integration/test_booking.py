@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from threading import Barrier
 
+from bs4 import BeautifulSoup
 import pymysql
 import pytest
 
@@ -49,21 +50,44 @@ def test_booking_persists_across_customer_and_admin(db, client_factory, sailing,
         JOIN XAA_GUEST gu ON gu.BOOKING_ID=b.BOOKING_ID WHERE b.GROUP_ID=%s ORDER BY b.ROOM_NO""", (gid,))
     assert [int(row["ROOM_NO"]) for row in linked] == rooms
     assert linked[0]["PASSENGER_ID"] == owner["PASSENGER_ID"]
+    purchases = db.query("""SELECT pu.PACKAGE_ID,pu.PASSENGER_ID,b.ROOM_NO
+        FROM XAA_PURCHASE pu JOIN XAA_BOOKING b ON b.BOOKING_ID=pu.BOOKING_ID
+        WHERE b.GROUP_ID=%s""", (gid,))
+    assert len(purchases) == 1
+    assert purchases[0] == {"PACKAGE_ID": package, "PASSENGER_ID": owner["PASSENGER_ID"], "ROOM_NO": rooms[0]}
+    names = db.query("""SELECT p.FIRST_NAME,b.ROOM_NO FROM XAA_PASSENGER p
+        JOIN XAA_GUEST gu ON gu.PASSENGER_ID=p.PASSENGER_ID
+        JOIN XAA_BOOKING b ON b.BOOKING_ID=gu.BOOKING_ID WHERE b.GROUP_ID=%s ORDER BY b.ROOM_NO""", (gid,))
+    assert names[0]["FIRST_NAME"] == "Noah"
+    if room_count == 2:
+        assert names[1] == {"FIRST_NAME": "Secondguest", "ROOM_NO": rooms[1]}
+    def assert_selected_booking(page):
+        assert page.status_code == 200
+        soup = BeautifulSoup(page.text, "html.parser")
+        assert soup.select_one('select[name="group"] option[selected]')["value"] == str(gid)
+        detail = soup.select_one(".col-main")
+        assert f"Travel group {gid}" in detail.get_text(" ", strip=True)
+        for row in names:
+            assert row["FIRST_NAME"] in detail.get_text(" ", strip=True)
+            assert f"Room {row['ROOM_NO']}" in detail.get_text(" ", strip=True)
     statuses = []
     for _ in range(2):
         page = client.get("/trips", params={"group": gid})
-        assert page.status_code == 200 and str(gid) in page.text
+        assert_selected_booking(page)
         statuses.append(page.status_code)
     assert client.post("/logout", data={"csrf_token": form_token(client)}).status_code == 303
     login(client)
-    assert str(gid) in client.get("/trips", params={"group": gid}).text
+    assert_selected_booking(client.get("/trips", params={"group": gid}))
     admin = client_factory(role="admin")
     page = admin.get("/admin/groups", params={"group": gid})
-    assert page.status_code == 200 and str(gid) in page.text
-    for room in rooms:
-        assert str(room) in page.text
+    assert page.status_code == 200
+    staff = BeautifulSoup(page.text, "html.parser").select_one("section.card.pad")
+    assert f"Selected booking: G-{gid}" in staff.get_text(" ", strip=True)
+    for row in names:
+        assert row["FIRST_NAME"] in staff.get_text(" ", strip=True)
+        assert f"Room {row['ROOM_NO']}" in staff.get_text(" ", strip=True)
     evidence(f"booking-{room_count}-room", expected,
-             {"group_id": gid, "owner": group, "row_delta": delta, "linked_guests": linked,
+             {"group_id": gid, "owner": group, "row_delta": delta, "linked_guests": linked, "purchases": purchases, "guest_names": names,
               "customer_refresh_http": statuses, "admin_http": page.status_code})
 
 
