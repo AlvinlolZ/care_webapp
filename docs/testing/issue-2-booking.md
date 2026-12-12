@@ -2,7 +2,7 @@
 
 Issue: https://github.com/AlvinlolZ/care_webapp/issues/2
 
-**Result: 7 passed, 0 failed, 0 skipped (7.45 seconds).** Executed December 12, 2026 UTC against committed test code `94aa91d` and application base `ec83f20`. Python 3.12.14; MySQL 9.5.0; pytest 9.2.0. PR #1 is not included. There is one upstream Starlette/httpx deprecation warning; it does not change the test result. No production defect was found by these cases and no application code was changed.
+**Result: 7 passed, 0 failed, 0 skipped (7.48 seconds).** Executed December 12, 2026 UTC against committed test code `bc746c5` and application base `ec83f20`. Python 3.12.14; MySQL 9.5.0; pytest 9.2.0. PR #1 is not included. There is one upstream Starlette/httpx deprecation warning; it does not change the test result. No production defect was found by these cases and no application code was changed.
 
 See [shared setup and isolation](README.md), [raw pytest output](issue-2-pytest.txt), [expected/actual HTTP and SQL evidence](issue-2-results.json), and [verification queries](issue-2-verification.sql).
 

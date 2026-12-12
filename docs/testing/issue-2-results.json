@@ -1,6 +1,6 @@
 {
-  "executed_at_utc": "2026-12-12T05:01:15.693774+00:00",
-  "commit": "94aa91d48a861f4bd37dc014ee4f67250799b78f",
+  "executed_at_utc": "2026-12-12T05:03:01.872189+00:00",
+  "commit": "bc746c51a01ae1f4c61f6a2ea4a8ef5708976921",
   "working_tree_changes": "",
   "python": "3.12.14",
   "mysql": "9.5.0",
@@ -10,43 +10,43 @@
       "test": "tests/integration/test_booking.py::test_booking_persists_across_customer_and_admin[one-room]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 1.2343
+      "duration_seconds": 1.2423
     },
     {
       "test": "tests/integration/test_booking.py::test_booking_persists_across_customer_and_admin[two-rooms]",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 1.1366
+      "duration_seconds": 1.1604
     },
     {
       "test": "tests/integration/test_booking.py::test_capacity_rejection_leaves_all_tables_unchanged",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.39
+      "duration_seconds": 0.3774
     },
     {
       "test": "tests/integration/test_booking.py::test_stale_room_selection_cannot_create_second_booking",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.6308
+      "duration_seconds": 0.6251
     },
     {
       "test": "tests/integration/test_booking.py::test_concurrent_booking_has_one_winner_and_no_partial_loser",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.6334
+      "duration_seconds": 0.6133
     },
     {
       "test": "tests/integration/test_booking.py::test_database_failure_after_inserts_rolls_back_entire_booking",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.3819
+      "duration_seconds": 0.3733
     },
     {
       "test": "tests/integration/test_booking.py::test_actual_innodb_deadlock_is_retried_without_lost_updates",
       "phase": "call",
       "status": "PASSED",
-      "duration_seconds": 0.1914
+      "duration_seconds": 0.1902
     }
   ],
   "cases": [
@@ -79,6 +79,19 @@
           {
             "ROOM_NO": "1001",
             "PASSENGER_ID": 100001
+          }
+        ],
+        "purchases": [
+          {
+            "PACKAGE_ID": 100001,
+            "PASSENGER_ID": 100001,
+            "ROOM_NO": "1001"
+          }
+        ],
+        "guest_names": [
+          {
+            "FIRST_NAME": "Noah",
+            "ROOM_NO": "1001"
           }
         ],
         "customer_refresh_http": [
@@ -121,6 +134,23 @@
           {
             "ROOM_NO": "1002",
             "PASSENGER_ID": 101041
+          }
+        ],
+        "purchases": [
+          {
+            "PACKAGE_ID": 100001,
+            "PASSENGER_ID": 100001,
+            "ROOM_NO": "1001"
+          }
+        ],
+        "guest_names": [
+          {
+            "FIRST_NAME": "Noah",
+            "ROOM_NO": "1001"
+          },
+          {
+            "FIRST_NAME": "Secondguest",
+            "ROOM_NO": "1002"
           }
         ],
         "customer_refresh_http": [
@@ -250,8 +280,8 @@
           1213
         ],
         "attempts": [
-          2,
-          1
+          1,
+          2
         ],
         "before": {
           "100001": 200,
