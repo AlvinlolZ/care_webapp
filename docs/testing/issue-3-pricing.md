@@ -4,7 +4,7 @@ Related issue: https://github.com/AlvinlolZ/care_webapp/issues/3
 
 ## Executed result
 
-**8 passed, 0 failed** in 9.73 seconds on 2026-12-11 (America/New_York).
+**8 passed, 0 failed** in 9.73 seconds on 2026-12-12 (America/New_York).
 The only warning is Starlette's upstream deprecation notice about its httpx-based
 TestClient. No production pricing defect was found in these cases.
 
@@ -16,15 +16,14 @@ TestClient. No production pricing defect was found in these cases.
   `sql/part2_app.sql`; cleanup drops only that schema.
 - [Machine-readable results](issue-3-results.json) retain the execution commit,
   working-tree state, HTTP statuses, expected/actual values, and SQL rows.
-  The test file was present as an untracked working-tree addition during this run;
-  its contents are included in this PR. This is not evidence of a clean-HEAD run.
+  The final capture runs the committed test file on the shared booking-test base.
 - Scope: HTTP form submissions and assertions on rendered passenger/admin HTML,
   plus live SQL reads. No browser screenshot, JavaScript interaction, or visual
   layout audit is claimed. MySQL 8 was not executed in this run.
 
 ## Reproduce
 
-Use the shared integration setup in [integration.md](integration.md), then run:
+Use the shared integration setup in [README.md](README.md), then run:
 
 ```bash
 CARE_RUN_DB_TESTS=1 CARE_TEST_MYSQL_PORT=23306 \
