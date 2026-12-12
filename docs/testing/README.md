@@ -1,6 +1,6 @@
 # CARE integration validation
 
-These tests exercise the real FastAPI routes and the SQL in `sql/part2_app.sql` with real MySQL connections. They do not replace the database with mocks. This work validates `main` at `ec83f20f3e42ad430ace48a7fc585bd6474958f7`; the separate signup/deployment PR #1 is not included.
+These tests exercise the real FastAPI routes and the SQL in `sql/part2_app.sql` with real MySQL connections. The original evidence covers `main` at `ec83f20f3e42ad430ace48a7fc585bd6474958f7`, before the signup and connection pool changes in PR #1. With the pooled app, each test opens its own pool and closes it before removing its schema.
 
 ## Run safely
 
@@ -21,6 +21,6 @@ Run all available integration files with `python -m pytest tests/integration -v`
 
 ## What this evidence proves
 
-The committed run used Python 3.12.14 and **MySQL 9.5.0** on macOS. It is not a MySQL 8 run, a browser-layout test, a deployed-site test, or validation of unmerged PR #1. HTTP checks inspect server-rendered pages and exercise real signed sessions, CSRF handling and database transactions. Screenshots for the final course report and a team demonstration should be captured from the version the team ultimately merges and runs.
+The original run used Python 3.12.14 and **MySQL 9.5.0** on macOS. HTTP checks inspect server-rendered pages and exercise real signed sessions, CSRF handling and database transactions. They do not cover MySQL 8, browser layout or a deployed site.
 
-The first PR provides the shared harness and issue #2 booking coverage. The pricing, payment and access PRs build on it, with their own results. None of these tests assert that the whole course assignment is complete: signup remains in PR #1, and report/presentation deliverables require separate completion.
+The first PR provides the shared harness and issue #2 booking coverage. The pricing, payment and access PRs build on it, with their own results. The signup smoke check runs separately against a running local app and creates test accounts.

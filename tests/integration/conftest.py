@@ -7,6 +7,7 @@ import secrets
 import shutil
 import subprocess
 import uuid
+from contextlib import closing, nullcontext
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -91,7 +92,15 @@ def db(monkeypatch):
         monkeypatch.setattr(module, "DB_CONFIG", dict(settings, database=schema, cursorclass=pymysql.cursors.DictCursor))
         from app import security
         security._FAILS.clear()
-        yield module
+        # The application singleton keeps its original connection settings.
+        # Replace it only for this test and close it before dropping the schema.
+        # The original, unpooled app used by this branch has no Database class.
+        pool = nullcontext()
+        if hasattr(module, "Database"):
+            monkeypatch.setattr(module.Database, "_instance", None)
+            pool = closing(module.Database())
+        with pool:
+            yield module
     finally:
         with admin.cursor() as cur:
             cur.execute(f"DROP DATABASE IF EXISTS `{schema}`")
