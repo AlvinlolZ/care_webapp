@@ -1,0 +1,35 @@
+# Local stack: MySQL 8 loaded from sql/part2_app.sql + the web app.
+#   docker compose up --build        -> http://localhost:8000
+#   docker compose down -v           -> wipe the DB; next `up` reloads the script
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${LOCAL_DB_PASSWORD:-carelocal}
+    ports:
+      - "3307:3306"   # 3307 on the Mac so it won't clash with a local MySQL
+    volumes:
+      - ./sql/part2_app.sql:/docker-entrypoint-initdb.d/part2_app.sql:ro  # runs only on first start
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysql", "-uroot", "-p${LOCAL_DB_PASSWORD:-carelocal}", "-e", "SELECT 1 FROM pds.XAA_USER LIMIT 1"]
+      interval: 5s
+      retries: 60
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      CARE_DB_HOST: db
+      CARE_DB_USER: root
+      CARE_DB_PASSWORD: ${LOCAL_DB_PASSWORD:-carelocal}
+      CARE_DB_NAME: pds
+      CARE_DB_SSL: "0"
+      CARE_SECRET_KEY: ${CARE_SECRET_KEY:-local-dev-only-secret}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dbdata:

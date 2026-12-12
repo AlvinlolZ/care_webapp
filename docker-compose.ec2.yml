@@ -1,0 +1,44 @@
+# EC2 overrides, used on the server on top of docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.ec2.yml up -d
+# LOCAL_DB_PASSWORD and CARE_SECRET_KEY come from the server's own .env file.
+services:
+  db:
+    ports: !override        # public: read-only login care_viewer (TLS required); root is blocked below
+      - "3306:3306"
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${LOCAL_DB_PASSWORD:?set in .env}
+      MYSQL_ROOT_HOST: 172.16.0.0/255.240.0.0   # root only from Docker networks, also if the DB is recreated
+
+  app:
+    image: care-webapp
+    ports: !reset []        # reachable only through nginx
+    restart: unless-stopped
+    environment:
+      CARE_SECRET_KEY: ${CARE_SECRET_KEY:?set in .env}
+      CARE_HTTPS: "1"            # session cookie is sent over HTTPS only
+      FORWARDED_ALLOW_IPS: "*"   # safe: only nginx can reach this container
+
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - letsencrypt:/etc/letsencrypt:ro
+      - acme:/var/www/certbot:ro
+    depends_on:
+      - app
+
+  certbot:                  # run on demand by care-cert-renew.timer
+    image: certbot/certbot:v5.11.0
+    profiles: [tools]
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - acme:/var/www/certbot
+
+volumes:
+  letsencrypt:
+  acme:

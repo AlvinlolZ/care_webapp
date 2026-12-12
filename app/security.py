@@ -33,7 +33,7 @@ PASSWORD_RULE = "At least 8 characters with a letter, a number and a symbol."
 
 def password_ok(pw: str) -> bool:
     return (
-        8 <= len(pw) <= 72
+        len(pw) >= 8 and len(pw.encode("utf-8")) <= 72  # bcrypt's limit is 72 bytes
         and bool(re.search(r"[A-Za-z]", pw))
         and bool(re.search(r"\d", pw))
         and bool(re.search(r"[^A-Za-z0-9]", pw))
@@ -46,10 +46,10 @@ MAX_FAILS = 5
 LOCK_SECONDS = 300
 
 
-def login_locked(key: str) -> bool:
+def login_locked(key: str, limit: int = MAX_FAILS) -> bool:
     now = time.time()
     _FAILS[key] = [t for t in _FAILS[key] if now - t < LOCK_SECONDS]
-    return len(_FAILS[key]) >= MAX_FAILS
+    return len(_FAILS[key]) >= limit
 
 
 def record_login_failure(key: str):
@@ -85,7 +85,7 @@ def current_user(request: Request):
     uid = request.session.get("uid")
     if not uid:
         return None
-    if "user" not in request.state.__dict__:
+    if not hasattr(request.state, "user"):  # State keeps attrs in _state, not __dict__
         user = db.query_one(
             "SELECT USER_ID, EMAIL, USER_ROLE, PASSENGER_ID, DISPLAY_NAME, IS_ACTIVE "
             "FROM XAA_USER WHERE USER_ID = %s",

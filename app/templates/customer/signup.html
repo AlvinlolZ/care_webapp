@@ -1,0 +1,53 @@
+{% extends "customer/base.html" %}
+{% block title %}Create account · CARE Cruise{% endblock %}
+{% block bodyclass %}auth{% endblock %}
+{% block header %}{% endblock %}
+{% macro field(name, label, max, auto, type='text', hint='') %}
+<label>{{ label }}<input type="{{ type }}" name="{{ name }}" value="{{ form.get(name, '') }}" maxlength="{{ max }}" autocomplete="{{ auto }}" placeholder="{{ hint }}" required></label>
+{% endmacro %}
+{% block content %}
+<div class="split">
+  <section class="split-hero">
+    <div class="brand light"><span class="brand-ship" aria-hidden="true">&#9875;</span> care <span>cruise</span></div>
+    <span class="pill-outline">PASSENGER PORTAL</span>
+    <div class="hero-bottom">
+      <p class="kicker">Your voyage starts here</p>
+      <h1>Join us aboard.</h1>
+      <p>Create an account to book sailings and manage your trips.</p>
+    </div>
+  </section>
+  <section class="split-form">
+    <div class="card auth-card wide">
+      <p class="eyebrow">NEW PASSENGER</p>
+      <h2>Create account</h2>
+      <p class="muted">Already have an account? <a href="/login?next={{ next|urlencode }}">Sign in</a></p>
+      {% if error %}<div class="flash flash-err" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" action="/signup">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="grid3">
+          {{ field('first_name', 'First name', 40, 'given-name') }}
+          <label>Middle name <em>(optional)</em><input name="middle_name" value="{{ form.get('middle_name', '') }}" maxlength="40" autocomplete="additional-name"></label>
+          {{ field('last_name', 'Last name', 40, 'family-name') }}
+          <label>Date of birth<input type="date" name="birth_date" value="{{ form.get('birth_date', '') }}" min="1900-01-01" max="{{ today }}" autocomplete="bday" required></label>
+          <label>Gender<select name="gender" required><option value="">Select</option>
+            <option value="F" {{ 'selected' if form.get('gender') == 'F' }}>Female</option>
+            <option value="M" {{ 'selected' if form.get('gender') == 'M' }}>Male</option></select></label>
+          {{ field('nationality', 'Nationality', 30, 'off') }}
+          {{ field('phone', 'Phone', 30, 'tel', 'tel') }}
+          {{ field('street', 'Street', 40, 'address-line1') }}
+          {{ field('city', 'City', 40, 'address-level2') }}
+          {{ field('region', 'Region / state', 40, 'address-level1') }}
+          {{ field('country', 'Country', 40, 'country-name') }}
+          {{ field('postal_code', 'Postal code', 20, 'postal-code') }}
+        </div>
+        {{ field('email', 'Email address', 60, 'username', 'email', 'you@example.com') }}
+        <label>Password<input type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="pw-rule" required></label>
+        <label>Confirm password<input type="password" name="password2" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+        <p class="muted small" id="pw-rule">{{ password_rule }}</p>
+        <button class="btn btn-primary btn-block">Create account &rsaquo;</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

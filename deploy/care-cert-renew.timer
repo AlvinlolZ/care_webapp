@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the CARE webapp certificate every 6 hours (it lasts about 6 days)
+
+[Timer]
+OnCalendar=*-*-* 00/6:00:00
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -9,9 +9,9 @@ from starlette.datastructures import FormData
 
 from . import db, queries
 from .security import (
-    EMAIL_RE, NAME_RE, PHONE_RE, Invalid, age_on, checked_form,
+    EMAIL_RE, NAME_RE, PASSWORD_RULE, PHONE_RE, Invalid, age_on, checked_form,
     clean_choice, clean_date, clean_int, clean_text, clear_login_failures,
-    current_user, flash, login_locked, pop_flashes,
+    current_user, flash, hash_password, login_locked, password_ok, pop_flashes,
     record_login_failure, require_customer, safe_next, start_session, verify_password,
 )
 from .templating import templates
@@ -19,6 +19,7 @@ from .templating import templates
 router = APIRouter()
 
 MAX_GUESTS = 12
+MAX_SIGNUPS = 20  # per IP address per 5 minutes; a classroom may share one IP
 
 
 def render(request, name, ctx=None, status=200):
@@ -155,25 +156,86 @@ PASSENGER_INSERT = """INSERT INTO XAA_PASSENGER
             %(COUNTRY)s, %(POSTAL_CODE)s)"""
 
 
+# ===================================================================== signup
+def _signup_page(request, form, nxt, error=None, status=200):
+    return render(request, "signup.html", {"form": form, "next": nxt, "error": error,
+                  "password_rule": PASSWORD_RULE, "today": date.today()}, status)
+
+
+@router.get("/signup")
+def signup_page(request: Request, next: str = "/"):
+    user = current_user(request)
+    if user and user["USER_ROLE"] == "CUSTOMER":
+        return redirect("/")
+    return _signup_page(request, {}, safe_next(next, "/"))
+
+
+@router.post("/signup")
+async def signup_submit(request: Request):
+    form = await checked_form(request)
+    nxt = safe_next(form.get("next", "/"), "/")
+    key = f"s:{request.client.host if request.client else ''}"
+    if login_locked(key, MAX_SIGNUPS):
+        return _signup_page(request, form, nxt, "Too many sign-ups from your network. Try again in 5 minutes.", 429)
+    try:
+        p = _passenger_fields(form)
+        p["EMAIL"] = p["EMAIL"].lower()  # login looks accounts up in lower case
+        if age_on(p["BIRTH_DATE"], date.today()) < 18:
+            raise Invalid("You must be 18 or older to create an account.")
+        password = form.get("password") or ""
+        if not password_ok(password):
+            raise Invalid(f"Password is not strong enough. {PASSWORD_RULE}")
+        if password != form.get("password2"):
+            raise Invalid("The two passwords do not match.")
+        record_login_failure(key)  # counts every attempt that reaches the database
+        pw_hash = hash_password(password)
+
+        def work(cur):
+            # Always a new passenger: linking an existing one by e-mail would let
+            # anyone who knows that e-mail take over the passenger's profile.
+            cur.execute(PASSENGER_INSERT, p)
+            cur.execute("INSERT INTO XAA_USER (EMAIL, PASSWORD_HASH, USER_ROLE, PASSENGER_ID, DISPLAY_NAME, LAST_LOGIN) "
+                        "VALUES (%s, %s, 'CUSTOMER', %s, %s, NOW())",
+                        (p["EMAIL"], pw_hash, cur.lastrowid, f"{p['FIRST_NAME']} {p['LAST_NAME']}"[:80]))
+            return cur.lastrowid
+
+        uid = db.run_with_retry(work)
+    except Invalid as e:
+        return _signup_page(request, form, nxt, str(e), 400)
+    except db.AppError as e:
+        return _signup_page(request, form, nxt, str(e), 409)
+    except pymysql.err.MySQLError as e:
+        if e.args and e.args[0] == 1062:  # XAA_USER_EMAIL_UK; the passenger row is rolled back too
+            return _signup_page(request, form, nxt, "An account with this e-mail already exists. Sign in instead.", 409)
+        return _signup_page(request, form, nxt, db.friendly_db_error(e), 400)
+    start_session(request, {"USER_ID": uid, "USER_ROLE": "CUSTOMER"})
+    flash(request, f"Welcome aboard, {p['FIRST_NAME']}! Your account is ready.")
+    return redirect(nxt)
+
+
 # ===================================================================== search
 @router.get("/")
 def home(request: Request, user=Depends(require_customer), frm: str = "", to: str = "",
          month: str = "", kind: str = "any", adults: str = "2", children: str = "0", tab: str = ""):
     a = _int_or(adults, 2, 1, 8)
     c = _int_or(children, 0, 0, 8)
-    months = queries.sailing_months()
-    month_keys = [m[0] for m in months]
-    month = month if month in month_keys else ""
+    # All upcoming trips in one query; filters are applied here for the first
+    # render and again in app.js on every change, so filtering needs no reload.
+    trips = queries.search_trips(guests=a + c)
+    months = sorted({(t["START_TIME"].strftime("%Y-%m"), t["START_TIME"].strftime("%b %Y")) for t in trips})
+    month = month if month in {m[0] for m in months} else ""
     kind = kind if kind in ("any", "round", "oneway") else "any"
     from_id = _int_or(frm, None) if frm else None
     to_id = _int_or(to, None) if to else None
     if tab:
         from_id = _int_or(tab, None)
-    trips = queries.search_trips(from_id, to_id, month, kind, a + c)
-    start_ports = db.query(
-        "SELECT DISTINCT p.PORT_ID, p.CITY FROM XAA_TRIP t JOIN XAA_PORT p ON p.PORT_ID = t.START_PORT_ID "
-        "WHERE t.START_TIME > NOW() ORDER BY p.CITY"
-    )
+    for t in trips:
+        t["MONTH"] = t["START_TIME"].strftime("%Y-%m")
+        t["KIND"] = "round" if t["START_PORT_ID"] == t["END_PORT_ID"] else "oneway"
+        t["MATCH"] = ((not from_id or t["START_PORT_ID"] == from_id) and (not to_id or t["END_PORT_ID"] == to_id)
+                      and (not month or t["MONTH"] == month) and kind in ("any", t["KIND"]))
+    start_ports = sorted({(t["START_PORT_ID"], t["START_CITY"]) for t in trips}, key=lambda p: p[1])
+    start_ports = [{"PORT_ID": i, "CITY": city} for i, city in start_ports]
     return render(request, "search.html", {
         "trips": trips, "ports": queries.ports(), "months": months, "start_ports": start_ports,
         "q": {"frm": from_id, "to": to_id, "month": month, "kind": kind, "adults": a, "children": c},
@@ -200,15 +262,16 @@ def sailing(request: Request, trip_id: int, user=Depends(require_customer), adul
     if type_id not in {g["TYPE_ID"] for g in grid}:
         with_free = [g["TYPE_ID"] for g in grid if g["FREE"]]  # default to a type that has rooms left
         type_id = with_free[0] if with_free else (grid[0]["TYPE_ID"] if grid else None)
-    type_rooms = [r for r in all_rooms if r["TYPE_ID"] == type_id]
-    for r in type_rooms:  # the room list a click on this card would produce
+    # Every type's rooms go to the page so app.js can switch type / pick rooms
+    # without a reload; type_id + selected are just the initial (and no-JS) state.
+    for r in all_rooms:  # the room list a click on this card would produce (no-JS link)
         nxt = [n for n in selected if n != r["ROOM_NO"]] if r["ROOM_NO"] in selected else selected + [r["ROOM_NO"]]
         r["TOGGLE"] = ",".join(map(str, nxt))
     capacity = sum(free[n]["BEDS"] for n in selected)
     base = {"adults": a, "children": c, "rooms": ",".join(map(str, selected))}
     return render(request, "sailing.html", {
         "t": t, "stops": queries.trip_stops(trip_id), "grid": grid, "type_id": type_id,
-        "type_rooms": type_rooms, "selected": [free[n] for n in selected], "selected_ids": selected,
+        "all_rooms": all_rooms, "selected": [free[n] for n in selected], "selected_ids": selected,
         "capacity": capacity, "guests": guests, "base": base, "step": 2,
         "ready": selected and capacity >= guests and len(selected) <= guests,
     })

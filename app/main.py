@@ -7,6 +7,7 @@ Customer site: http://localhost:8000/      Admin portal: http://localhost:8000/a
 import logging
 import os
 import secrets
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pymysql
@@ -39,7 +40,14 @@ def _secret_key() -> str:
     return f.read_text().strip()
 
 
-app = FastAPI(title="CARE Cruise", docs_url=None, redoc_url=None, openapi_url=None)
+@asynccontextmanager
+async def lifespan(app):
+    app.state.db = db.Database()  # create the singleton pool at startup
+    yield
+    app.state.db.close()
+
+
+app = FastAPI(lifespan=lifespan, title="CARE Cruise", docs_url=None, redoc_url=None, openapi_url=None)
 
 # Signed, HttpOnly, SameSite=Lax session cookie that expires after 2 hours
 app.add_middleware(
@@ -48,7 +56,7 @@ app.add_middleware(
     session_cookie="care_session",
     max_age=2 * 60 * 60,
     same_site="lax",
-    https_only=False,  # set True when served over HTTPS
+    https_only=os.environ.get("CARE_HTTPS") == "1",  # set on EC2, where nginx serves HTTPS
 )
 
 CSP = (

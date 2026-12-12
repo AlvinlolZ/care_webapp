@@ -1,0 +1,10 @@
+[Unit]
+Description=Renew the CARE webapp certificate
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/ec2-user/care_webapp
+ExecStart=/usr/bin/docker compose run --rm -T certbot renew
+ExecStart=/usr/bin/docker compose exec -T nginx nginx -s reload
