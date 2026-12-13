@@ -86,6 +86,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     environment: production
+    permissions:
+      contents: read
+      id-token: write   # sign in to AWS without stored AWS keys
+    env:
+      CARE_SG: sg-0f32aa8ac36a40159   # the server's firewall (security group)
+      SSH_RULE: github-actions-deploy
     concurrency:
       group: care-ec2-production
       cancel-in-progress: false
@@ -102,6 +108,31 @@ jobs:
             echo "::error::main has advanced. Run the workflow on the latest commit."
             exit 1
           fi
+
+      - name: Check that the production secrets are set
+        env:
+          CARE_AWS_ROLE_ARN: ${{ secrets.CARE_AWS_ROLE_ARN }}
+          CARE_EC2_IP: ${{ secrets.CARE_EC2_IP }}
+          CARE_SSH_KEY: ${{ secrets.CARE_SSH_KEY }}
+          CARE_KNOWN_HOSTS: ${{ secrets.CARE_KNOWN_HOSTS }}
+        run: |
+          for name in CARE_AWS_ROLE_ARN CARE_EC2_IP CARE_SSH_KEY CARE_KNOWN_HOSTS; do
+            [[ -n "${!name}" ]] || { echo "::error::Missing production secret $name"; exit 1; }
+          done
+
+      - name: Sign in to AWS
+        id: aws
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ secrets.CARE_AWS_ROLE_ARN }}
+          aws-region: us-east-2
+
+      - name: Allow SSH from this runner only
+        run: |
+          ip=$(curl -fsS --retry 3 --max-time 10 https://checkip.amazonaws.com)
+          [[ "$ip" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || { echo "::error::Could not find the runner address"; exit 1; }
+          aws ec2 authorize-security-group-ingress --group-id "$CARE_SG" --ip-permissions \
+            "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=$ip/32,Description=$SSH_RULE}]" >/dev/null
 
       - name: Update the app and verify HTTPS
         env:
@@ -121,3 +152,15 @@ jobs:
           printf '%s\n' "$CARE_KNOWN_HOSTS" > "$CARE_KNOWN_HOSTS_FILE"
           unset CARE_SSH_KEY CARE_KNOWN_HOSTS
           bash deploy-ec2.sh
+
+      # Runs after failures and cancellations too. It also removes rules left by
+      # an earlier run whose runner died; deploys run one at a time.
+      - name: Remove SSH access
+        if: always() && steps.aws.outcome == 'success'
+        run: |
+          cidrs=$(aws ec2 describe-security-groups --group-ids "$CARE_SG" --output text --query \
+            "SecurityGroups[0].IpPermissions[?FromPort==\`22\`].IpRanges[] | [?Description=='$SSH_RULE'].CidrIp")
+          for cidr in $cidrs; do
+            aws ec2 revoke-security-group-ingress --group-id "$CARE_SG" \
+              --protocol tcp --port 22 --cidr "$cidr" >/dev/null
+          done
