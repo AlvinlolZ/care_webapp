@@ -6,5 +6,5 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 WorkingDirectory=/home/ec2-user/care_webapp
-ExecStart=/usr/bin/docker compose run --rm -T certbot renew
-ExecStart=/usr/bin/docker compose exec -T nginx nginx -s reload
+ExecStart=/usr/bin/docker compose -f docker-compose.yml -f docker-compose.ec2.yml run --rm -T certbot renew
+ExecStart=/usr/bin/docker compose -f docker-compose.yml -f docker-compose.ec2.yml exec -T nginx nginx -s reload
