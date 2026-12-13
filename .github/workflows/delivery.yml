@@ -1,0 +1,93 @@
+name: Delivery
+run-name: Deploy ${{ github.ref_name }} to EC2
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Leave blank for a manual release. CI supplies the tested commit.
+        required: false
+        type: string
+
+permissions: {}
+
+jobs:
+  verify:
+    name: Verify CI for this main commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    steps:
+      - name: Require a successful CI run on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          if [[ "$GITHUB_REPOSITORY" != "AlvinlolZ/care_webapp" || "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Delivery is only available on AlvinlolZ/care_webapp main."
+            exit 1
+          fi
+          if [[ -n "$EXPECTED_SHA" && "$EXPECTED_SHA" != "$GITHUB_SHA" ]]; then
+            echo "::error::main advanced after CI requested this release."
+            exit 1
+          fi
+
+          # The CI job that requested Delivery may still be finishing.
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&head_sha=$GITHUB_SHA"
+          for attempt in {1..12}; do
+            state=$(gh api "$runs" --jq '
+              [.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")][0]
+              | .conclusion // .status // "missing"')
+            case "$state" in
+              success) echo "CI passed for $GITHUB_SHA"; exit 0 ;;
+              in_progress|queued|waiting|pending|requested) sleep 5 ;;
+              *) echo "::error::CI is $state for $GITHUB_SHA. Run CI on main first."; exit 1 ;;
+            esac
+          done
+          echo "::error::CI is still pending. Retry Delivery when CI has finished."
+          exit 1
+
+  deploy:
+    name: Deploy tested main to EC2
+    needs: verify
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment: production
+    concurrency:
+      group: care-ec2-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Refuse to redeploy a superseded commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$GITHUB_SHA" != "$latest" ]]; then
+            echo "::error::main has advanced. Run the workflow on the latest commit."
+            exit 1
+          fi
+
+      - name: Update the app and verify HTTPS
+        env:
+          CARE_EC2_IP: ${{ secrets.CARE_EC2_IP }}
+          CARE_SSH_KEY: ${{ secrets.CARE_SSH_KEY }}
+          CARE_KNOWN_HOSTS: ${{ secrets.CARE_KNOWN_HOSTS }}
+        run: |
+          : "${CARE_EC2_IP:?Missing production secret CARE_EC2_IP}"
+          : "${CARE_SSH_KEY:?Missing production secret CARE_SSH_KEY}"
+          : "${CARE_KNOWN_HOSTS:?Missing production secret CARE_KNOWN_HOSTS}"
+          umask 077
+          ssh_dir=$(mktemp -d "$RUNNER_TEMP/care.XXXXXXXX")
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          export CARE_SSH_KEY_FILE="$ssh_dir/key"
+          export CARE_KNOWN_HOSTS_FILE="$ssh_dir/known_hosts"
+          printf '%s\n' "$CARE_SSH_KEY" > "$CARE_SSH_KEY_FILE"
+          printf '%s\n' "$CARE_KNOWN_HOSTS" > "$CARE_KNOWN_HOSTS_FILE"
+          unset CARE_SSH_KEY CARE_KNOWN_HOSTS
+          bash deploy-ec2.sh

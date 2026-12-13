@@ -1,6 +1,13 @@
 # CARE tests and EC2 releases
 
-[CARE CI and deployment](../.github/workflows/ci-cd.yml) checks pull requests into `main` or `issue-2-booking`, pushes to `main`, and manual runs. Pull requests only run tests. You can merge the workflow while the server configuration is pending.
+GitHub Actions has two separate workflows.
+
+| Workflow | When it runs | What a green run confirms |
+| --- | --- | --- |
+| [CI](../.github/workflows/ci.yml) | Pull requests into `main` or `issue-2-booking`, pushes to `main`, and manual test runs | Tests passed. Check Delivery separately for the live site. |
+| [Delivery](../.github/workflows/delivery.yml) | A manual release on `main` or a request from a passing push to `main` with automatic deployment enabled | The EC2 update finished and both HTTPS checks passed. |
+
+Automatic deployment starts **off**. With it off, CI skips its queue job and creates no Delivery run. Pull requests and manual CI runs never request a deployment. The older combined workflow remains in the run history.
 
 ## What CI verifies
 
@@ -20,11 +27,13 @@ The tests run against the checked-out commit. The workflow picks up `requirement
 | `CARE_SSH_KEY` | Complete multiline private key for a dedicated deployment identity authorized by the server operator for unattended use |
 | `CARE_KNOWN_HOSTS` | A known_hosts entry for that IP, verified by the operator against a trusted server fingerprint |
 
-## First release and subsequent updates
+## Test or release from GitHub Actions
 
-- After the workflow reaches `main`, open **Actions → CARE CI and deployment → Run workflow**, select `main` and leave the deploy checkbox clear for a test-only run.
-- To update EC2 manually, run it again on `main` with **Deploy the tested main commit to EC2** checked. Tests must pass first. Only the latest main commit can deploy. Deployment jobs run one at a time.
-- After a successful manual release, set the **repository Actions variable** `CARE_AUTO_DEPLOY` to `true` to deploy passing pushes to `main`, including merges. Leave it unset or set it to `false` for manual releases only.
+1. After merging the workflows, open **Actions → CI** and check the latest `main` run. To repeat just the tests, choose **Run workflow → main** here.
+2. Once production is configured and the team is ready to update EC2, open **Actions → Delivery → Run workflow**. Select `main`, leave `expected_sha` blank and run it. This requests a real deployment. Look for **Deploy tested main to EC2** to finish successfully.
+3. To enable automatic releases after a successful manual release, set the **repository Actions variable** `CARE_AUTO_DEPLOY` to `true`. Leave it unset or set it to `false` for manual releases only. Only the queue job uses `actions: write` to dispatch Delivery. It passes the tested commit ID and never checks out project code.
+
+Delivery checks the latest push or manual CI result for the exact `main` commit before accessing the production environment. It briefly waits for a pending result, including the CI run that just requested the release. If CI is missing, failed or still running, resolve CI first and then run Delivery again. A superseded commit is rejected. Only one deployment can run at a time.
 
 The script builds from the tested source on EC2. The server resolves dependencies again at build time. It updates the app and nginx, preserves the database and its volumes, and checks HTTPS `/health` and `/login`. It does not apply SQL migrations. Changes to the seed script require a separate migration plan for existing data.
 
