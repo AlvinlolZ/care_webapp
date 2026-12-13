@@ -1,0 +1,521 @@
+{
+  "executed_at_utc": "2026-12-12T05:04:15.093885+00:00",
+  "commit": "c462ceef7a195be81cf31a9655bb8d455f998c43",
+  "working_tree_changes": "",
+  "python": "3.12.14",
+  "mysql": "9.5.0",
+  "exit_status": 0,
+  "tests": [
+    {
+      "test": "tests/integration/test_payments.py::test_partial_then_full_payment_persists_across_customer_and_admin",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 2.1686
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[0.00-Credit Card-Payment amount must be positive]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.4338
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[-1.00-Credit Card-Payment amount must be positive]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.3234
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[100.01-Credit Card-Payment is larger than the balance due]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.3953
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[10.00-Cash-Unsupported payment method]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.3288
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_concurrent_payments_cannot_overpay[1]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.0509
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_concurrent_payments_cannot_overpay[2]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.0499
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_concurrent_payments_cannot_overpay[3]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.05
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_lowering_bill_below_paid_rolls_back_guest_and_package_edits[paid0]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.407
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_lowering_bill_below_paid_rolls_back_guest_and_package_edits[paid1]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.4143
+    }
+  ],
+  "cases": [
+    {
+      "test": "tests/integration/test_payments.py::test_partial_then_full_payment_persists_across_customer_and_admin",
+      "case": "PAY-01",
+      "expected": {
+        "before": {
+          "BILLED": "100.00",
+          "PAID": "0.00",
+          "BALANCE": "100.00"
+        },
+        "partial": {
+          "BILLED": "100.00",
+          "PAID": "30.00",
+          "BALANCE": "70.00"
+        },
+        "full": {
+          "BILLED": "100.00",
+          "PAID": "100.00",
+          "BALANCE": "0.00"
+        },
+        "new_payment_count": 2,
+        "repeat_checkout_http": 400
+      },
+      "actual": {
+        "group_id": 100281,
+        "before": {
+          "BILLED": "100.00",
+          "PAID": "0.00",
+          "BALANCE": "100.00"
+        },
+        "partial": {
+          "BILLED": "100.00",
+          "PAID": "30.00",
+          "BALANCE": "70.00"
+        },
+        "full": {
+          "BILLED": "100.00",
+          "PAID": "100.00",
+          "BALANCE": "0.00"
+        },
+        "payments": [
+          {
+            "PAYMENT_ID": 100561,
+            "GROUP_ID": 100281,
+            "AMOUNT": "30.00",
+            "METHOD": "Credit Card"
+          },
+          {
+            "PAYMENT_ID": 100562,
+            "GROUP_ID": 100281,
+            "AMOUNT": "70.00",
+            "METHOD": "Bank Transfer"
+          }
+        ],
+        "partial_http": 303,
+        "full_http": 303,
+        "repeat_checkout_http": 400,
+        "customer_history_receipts_admin_refresh_and_relogin": "asserted"
+      }
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[0.00-Credit Card-Payment amount must be positive]",
+      "case": "PAY-02-0.00-Credit Card",
+      "expected": {
+        "http": 400,
+        "sql_error": 1644,
+        "payment_rows_added": 0,
+        "balance_unchanged": true
+      },
+      "actual": {
+        "group_id": 100281,
+        "amount": "0.00",
+        "method": "Credit Card",
+        "http": 400,
+        "sql_error": 1644,
+        "sql_message": "Payment amount must be positive",
+        "before": {
+          "BILLED": "100.00",
+          "PAID": "0.00",
+          "BALANCE": "100.00"
+        },
+        "after": {
+          "BILLED": "100.00",
+          "PAID": "0.00",
+          "BALANCE": "100.00"
+        },
+        "payments_before": [],
+        "payments_after": []
+      }
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[-1.00-Credit Card-Payment amount must be positive]",
+      "case": "PAY-02--1.00-Credit Card",
+      "expected": {
+        "http": 400,
+        "sql_error": 1644,
+        "payment_rows_added": 0,
+        "balance_unchanged": true
+      },
+      "actual": {
+        "group_id": 100281,
+        "amount": "-1.00",
+        "method": "Credit Card",
+        "http": 400,
+        "sql_error": 1644,
+        "sql_message": "Payment amount must be positive",
+        "before": {
+          "BILLED": "100.00",
+          "PAID": "0.00",
+          "BALANCE": "100.00"
+        },
+        "after": {
+          "BILLED": "100.00",
+          "PAID": "0.00",
+          "BALANCE": "100.00"
+        },
+        "payments_before": [],
+        "payments_after": []
+      }
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[100.01-Credit Card-Payment is larger than the balance due]",
+      "case": "PAY-02-100.01-Credit Card",
+      "expected": {
+        "http": 400,
+        "sql_error": 1644,
+        "payment_rows_added": 0,
+        "balance_unchanged": true
+      },
+      "actual": {
+        "group_id": 100281,
+        "amount": "100.01",
+        "method": "Credit Card",
+        "http": 400,
+        "sql_error": 1644,
+        "sql_message": "Payment is larger than the balance due",
+        "before": {
+          "BILLED": "100.00",
+          "PAID": "0.00",
+          "BALANCE": "100.00"
+        },
+        "after": {
+          "BILLED": "100.00",
+          "PAID": "0.00",
+          "BALANCE": "100.00"
+        },
+        "payments_before": [],
+        "payments_after": []
+      }
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[10.00-Cash-Unsupported payment method]",
+      "case": "PAY-02-10.00-Cash",
+      "expected": {
+        "http": 400,
+        "sql_error": 1644,
+        "payment_rows_added": 0,
+        "balance_unchanged": true
+      },
+      "actual": {
+        "group_id": 100281,
+        "amount": "10.00",
+        "method": "Cash",
+        "http": 400,
+        "sql_error": 1644,
+        "sql_message": "Unsupported payment method",
+        "before": {
+          "BILLED": "100.00",
+          "PAID": "0.00",
+          "BALANCE": "100.00"
+        },
+        "after": {
+          "BILLED": "100.00",
+          "PAID": "0.00",
+          "BALANCE": "100.00"
+        },
+        "payments_before": [],
+        "payments_after": []
+      }
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_concurrent_payments_cannot_overpay[1]",
+      "case": "PAY-03-round-1",
+      "expected": {
+        "starting_balance": "100.00",
+        "requests": [
+          "60.00",
+          "60.00"
+        ],
+        "accepted": 1,
+        "rejected": 1,
+        "paid": "60.00",
+        "balance": "40.00",
+        "payment_rows": 1
+      },
+      "actual": {
+        "group_id": 100281,
+        "before": {
+          "BILLED": "100.00",
+          "PAID": "0.00",
+          "BALANCE": "100.00"
+        },
+        "after": {
+          "BILLED": "100.00",
+          "PAID": "60.00",
+          "BALANCE": "40.00"
+        },
+        "results": [
+          {
+            "result": "rejected",
+            "code": 1644,
+            "message": "Payment is larger than the balance due"
+          },
+          {
+            "result": "accepted",
+            "payment_id": 100561
+          }
+        ],
+        "payments": [
+          {
+            "PAYMENT_ID": 100561,
+            "GROUP_ID": 100281,
+            "AMOUNT": "60.00",
+            "METHOD": "Credit Card"
+          }
+        ]
+      }
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_concurrent_payments_cannot_overpay[2]",
+      "case": "PAY-03-round-2",
+      "expected": {
+        "starting_balance": "100.00",
+        "requests": [
+          "60.00",
+          "60.00"
+        ],
+        "accepted": 1,
+        "rejected": 1,
+        "paid": "60.00",
+        "balance": "40.00",
+        "payment_rows": 1
+      },
+      "actual": {
+        "group_id": 100281,
+        "before": {
+          "BILLED": "100.00",
+          "PAID": "0.00",
+          "BALANCE": "100.00"
+        },
+        "after": {
+          "BILLED": "100.00",
+          "PAID": "60.00",
+          "BALANCE": "40.00"
+        },
+        "results": [
+          {
+            "result": "accepted",
+            "payment_id": 100561
+          },
+          {
+            "result": "rejected",
+            "code": 1644,
+            "message": "Payment is larger than the balance due"
+          }
+        ],
+        "payments": [
+          {
+            "PAYMENT_ID": 100561,
+            "GROUP_ID": 100281,
+            "AMOUNT": "60.00",
+            "METHOD": "Credit Card"
+          }
+        ]
+      }
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_concurrent_payments_cannot_overpay[3]",
+      "case": "PAY-03-round-3",
+      "expected": {
+        "starting_balance": "100.00",
+        "requests": [
+          "60.00",
+          "60.00"
+        ],
+        "accepted": 1,
+        "rejected": 1,
+        "paid": "60.00",
+        "balance": "40.00",
+        "payment_rows": 1
+      },
+      "actual": {
+        "group_id": 100281,
+        "before": {
+          "BILLED": "100.00",
+          "PAID": "0.00",
+          "BALANCE": "100.00"
+        },
+        "after": {
+          "BILLED": "100.00",
+          "PAID": "60.00",
+          "BALANCE": "40.00"
+        },
+        "results": [
+          {
+            "result": "accepted",
+            "payment_id": 100561
+          },
+          {
+            "result": "rejected",
+            "code": 1644,
+            "message": "Payment is larger than the balance due"
+          }
+        ],
+        "payments": [
+          {
+            "PAYMENT_ID": 100561,
+            "GROUP_ID": 100281,
+            "AMOUNT": "60.00",
+            "METHOD": "Credit Card"
+          }
+        ]
+      }
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_lowering_bill_below_paid_rolls_back_guest_and_package_edits[paid0]",
+      "case": "PAY-04-paid-150.00",
+      "expected": {
+        "http": 400,
+        "attempted_billed": "100.00",
+        "paid": "150.00",
+        "guest_and_purchases_unchanged": true,
+        "ledger_unchanged": true
+      },
+      "actual": {
+        "group_id": 100281,
+        "http": 400,
+        "before": {
+          "BILLED": "200.00",
+          "PAID": "150.00",
+          "BALANCE": "50.00"
+        },
+        "after": {
+          "BILLED": "200.00",
+          "PAID": "150.00",
+          "BALANCE": "50.00"
+        },
+        "guest_before": {
+          "PASSENGER_ID": 101041,
+          "FIRST_NAME": "Payment"
+        },
+        "guest_after": {
+          "PASSENGER_ID": 101041,
+          "FIRST_NAME": "Payment"
+        },
+        "purchases_before": [
+          {
+            "PACKAGE_ID": 100011,
+            "BOOKING_ID": 100561,
+            "PASSENGER_ID": 101041
+          }
+        ],
+        "purchases_after": [
+          {
+            "PACKAGE_ID": 100011,
+            "BOOKING_ID": 100561,
+            "PASSENGER_ID": 101041
+          }
+        ],
+        "payments_before": [
+          {
+            "PAYMENT_ID": 100561,
+            "GROUP_ID": 100281,
+            "AMOUNT": "150.00",
+            "METHOD": "Bank Transfer"
+          }
+        ],
+        "payments_after": [
+          {
+            "PAYMENT_ID": 100561,
+            "GROUP_ID": 100281,
+            "AMOUNT": "150.00",
+            "METHOD": "Bank Transfer"
+          }
+        ]
+      }
+    },
+    {
+      "test": "tests/integration/test_payments.py::test_lowering_bill_below_paid_rolls_back_guest_and_package_edits[paid1]",
+      "case": "PAY-04-paid-200.00",
+      "expected": {
+        "http": 400,
+        "attempted_billed": "100.00",
+        "paid": "200.00",
+        "guest_and_purchases_unchanged": true,
+        "ledger_unchanged": true
+      },
+      "actual": {
+        "group_id": 100281,
+        "http": 400,
+        "before": {
+          "BILLED": "200.00",
+          "PAID": "200.00",
+          "BALANCE": "0.00"
+        },
+        "after": {
+          "BILLED": "200.00",
+          "PAID": "200.00",
+          "BALANCE": "0.00"
+        },
+        "guest_before": {
+          "PASSENGER_ID": 101041,
+          "FIRST_NAME": "Payment"
+        },
+        "guest_after": {
+          "PASSENGER_ID": 101041,
+          "FIRST_NAME": "Payment"
+        },
+        "purchases_before": [
+          {
+            "PACKAGE_ID": 100011,
+            "BOOKING_ID": 100561,
+            "PASSENGER_ID": 101041
+          }
+        ],
+        "purchases_after": [
+          {
+            "PACKAGE_ID": 100011,
+            "BOOKING_ID": 100561,
+            "PASSENGER_ID": 101041
+          }
+        ],
+        "payments_before": [
+          {
+            "PAYMENT_ID": 100561,
+            "GROUP_ID": 100281,
+            "AMOUNT": "200.00",
+            "METHOD": "Bank Transfer"
+          }
+        ],
+        "payments_after": [
+          {
+            "PAYMENT_ID": 100561,
+            "GROUP_ID": 100281,
+            "AMOUNT": "200.00",
+            "METHOD": "Bank Transfer"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,421 @@
+{
+  "executed_at_utc": "2026-12-12T05:04:14.924876+00:00",
+  "commit": "f63f6bd50dc8286e130c7542f85557e64c19d60c",
+  "working_tree_changes": "",
+  "python": "3.12.14",
+  "mysql": "9.5.0",
+  "exit_status": 0,
+  "tests": [
+    {
+      "test": "tests/integration/test_pricing.py::test_age_five_room_fare_boundary[one-day-under-five]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 1.0013
+    },
+    {
+      "test": "tests/integration/test_pricing.py::test_age_five_room_fare_boundary[fifth-birthday]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 1.0701
+    },
+    {
+      "test": "tests/integration/test_pricing.py::test_age_five_room_fare_boundary[one-day-over-five]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.9103
+    },
+    {
+      "test": "tests/integration/test_pricing.py::test_under_five_guest_still_uses_room_capacity",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.3923
+    },
+    {
+      "test": "tests/integration/test_pricing.py::test_per_night_and_per_trip_packages_match_views_and_both_uis",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 1.0922
+    },
+    {
+      "test": "tests/integration/test_pricing.py::test_package_minimum_age_is_evaluated_on_sailing_date[one-day-below-minimum]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.4218
+    },
+    {
+      "test": "tests/integration/test_pricing.py::test_package_minimum_age_is_evaluated_on_sailing_date[minimum-birthday]",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 0.4302
+    },
+    {
+      "test": "tests/integration/test_pricing.py::test_unpaid_package_add_remove_updates_purchase_rows_and_displayed_totals",
+      "phase": "call",
+      "status": "PASSED",
+      "duration_seconds": 2.0345
+    }
+  ],
+  "cases": [
+    {
+      "test": "tests/integration/test_pricing.py::test_age_five_room_fare_boundary[one-day-under-five]",
+      "case": "P3-AGE-+1",
+      "expected": {
+        "birth": "2022-08-06",
+        "age": 4,
+        "nights": 7,
+        "rate": "123.45",
+        "child_charge": "0.00",
+        "billed": "864.15",
+        "guests": 2
+      },
+      "actual": {
+        "group": 100281,
+        "guest_rows": [
+          {
+            "FIRST_NAME": "Boundary",
+            "AGE_AT_SAILING": 4,
+            "ROOM_CHARGE": "0.00",
+            "NIGHTS": 7,
+            "NIGHTLY_RATE": "123.45"
+          },
+          {
+            "FIRST_NAME": "Parent",
+            "AGE_AT_SAILING": 42,
+            "ROOM_CHARGE": "864.15",
+            "NIGHTS": 7,
+            "NIGHTLY_RATE": "123.45"
+          }
+        ],
+        "balance": {
+          "GROUP_ID": 100281,
+          "TRIP_ID": 100021,
+          "BOOKED_BY": 100002,
+          "ROOMS": 1,
+          "GUESTS": 2,
+          "ROOM_TOTAL": "864.15",
+          "PACKAGE_TOTAL": "0.00",
+          "BILLED": "864.15",
+          "PAID": "0.00"
+        },
+        "ui": {
+          "passenger_status": 200,
+          "admin_status": 200,
+          "passenger_total": "$864.15",
+          "admin_total": "$864.15"
+        }
+      }
+    },
+    {
+      "test": "tests/integration/test_pricing.py::test_age_five_room_fare_boundary[fifth-birthday]",
+      "case": "P3-AGE-+0",
+      "expected": {
+        "birth": "2022-08-05",
+        "age": 5,
+        "nights": 7,
+        "rate": "123.45",
+        "child_charge": "864.15",
+        "billed": "1728.30",
+        "guests": 2
+      },
+      "actual": {
+        "group": 100281,
+        "guest_rows": [
+          {
+            "FIRST_NAME": "Boundary",
+            "AGE_AT_SAILING": 5,
+            "ROOM_CHARGE": "864.15",
+            "NIGHTS": 7,
+            "NIGHTLY_RATE": "123.45"
+          },
+          {
+            "FIRST_NAME": "Parent",
+            "AGE_AT_SAILING": 42,
+            "ROOM_CHARGE": "864.15",
+            "NIGHTS": 7,
+            "NIGHTLY_RATE": "123.45"
+          }
+        ],
+        "balance": {
+          "GROUP_ID": 100281,
+          "TRIP_ID": 100021,
+          "BOOKED_BY": 100002,
+          "ROOMS": 1,
+          "GUESTS": 2,
+          "ROOM_TOTAL": "1728.30",
+          "PACKAGE_TOTAL": "0.00",
+          "BILLED": "1728.30",
+          "PAID": "0.00"
+        },
+        "ui": {
+          "passenger_status": 200,
+          "admin_status": 200,
+          "passenger_total": "$1,728.30",
+          "admin_total": "$1,728.30"
+        }
+      }
+    },
+    {
+      "test": "tests/integration/test_pricing.py::test_age_five_room_fare_boundary[one-day-over-five]",
+      "case": "P3-AGE--1",
+      "expected": {
+        "birth": "2022-08-04",
+        "age": 5,
+        "nights": 7,
+        "rate": "123.45",
+        "child_charge": "864.15",
+        "billed": "1728.30",
+        "guests": 2
+      },
+      "actual": {
+        "group": 100281,
+        "guest_rows": [
+          {
+            "FIRST_NAME": "Boundary",
+            "AGE_AT_SAILING": 5,
+            "ROOM_CHARGE": "864.15",
+            "NIGHTS": 7,
+            "NIGHTLY_RATE": "123.45"
+          },
+          {
+            "FIRST_NAME": "Parent",
+            "AGE_AT_SAILING": 42,
+            "ROOM_CHARGE": "864.15",
+            "NIGHTS": 7,
+            "NIGHTLY_RATE": "123.45"
+          }
+        ],
+        "balance": {
+          "GROUP_ID": 100281,
+          "TRIP_ID": 100021,
+          "BOOKED_BY": 100002,
+          "ROOMS": 1,
+          "GUESTS": 2,
+          "ROOM_TOTAL": "1728.30",
+          "PACKAGE_TOTAL": "0.00",
+          "BILLED": "1728.30",
+          "PAID": "0.00"
+        },
+        "ui": {
+          "passenger_status": 200,
+          "admin_status": 200,
+          "passenger_total": "$1,728.30",
+          "admin_total": "$1,728.30"
+        }
+      }
+    },
+    {
+      "test": "tests/integration/test_pricing.py::test_under_five_guest_still_uses_room_capacity",
+      "case": "P3-CAPACITY",
+      "expected": {
+        "status": 400,
+        "beds": 2,
+        "guests": 3,
+        "unchanged": {
+          "XAA_TRAVEL_GROUP": 280,
+          "XAA_BOOKING": 560,
+          "XAA_PASSENGER": 1040,
+          "XAA_GUEST": 1040,
+          "XAA_PURCHASE": 3880
+        }
+      },
+      "actual": {
+        "status": 400,
+        "after": {
+          "XAA_TRAVEL_GROUP": 280,
+          "XAA_BOOKING": 560,
+          "XAA_PASSENGER": 1040,
+          "XAA_GUEST": 1040,
+          "XAA_PURCHASE": 3880
+        }
+      }
+    },
+    {
+      "test": "tests/integration/test_pricing.py::test_per_night_and_per_trip_packages_match_views_and_both_uis",
+      "case": "P3-PACKAGE-BASIS",
+      "expected": {
+        "nights": 7,
+        "rate": "123.45",
+        "night_package_unit": "10.25",
+        "trip_package_unit": "49.99",
+        "guests": 2,
+        "room_total": "1728.30",
+        "package_total": "243.48"
+      },
+      "actual": {
+        "group": 100281,
+        "charges": [
+          {
+            "PACKAGE_ID": 100011,
+            "PASSENGER_ID": 101041,
+            "PRICE_BASIS": "Per Night",
+            "PACKAGE_CHARGE": "71.75"
+          },
+          {
+            "PACKAGE_ID": 100011,
+            "PASSENGER_ID": 101042,
+            "PRICE_BASIS": "Per Night",
+            "PACKAGE_CHARGE": "71.75"
+          },
+          {
+            "PACKAGE_ID": 100012,
+            "PASSENGER_ID": 101041,
+            "PRICE_BASIS": "Per Trip",
+            "PACKAGE_CHARGE": "49.99"
+          },
+          {
+            "PACKAGE_ID": 100012,
+            "PASSENGER_ID": 101042,
+            "PRICE_BASIS": "Per Trip",
+            "PACKAGE_CHARGE": "49.99"
+          }
+        ],
+        "balance": {
+          "GROUP_ID": 100281,
+          "TRIP_ID": 100021,
+          "BOOKED_BY": 100002,
+          "ROOMS": 1,
+          "GUESTS": 2,
+          "ROOM_TOTAL": "1728.30",
+          "PACKAGE_TOTAL": "243.48",
+          "BILLED": "1971.78",
+          "PAID": "0.00"
+        },
+        "ui": {
+          "passenger_status": 200,
+          "admin_status": 200,
+          "passenger_total": "$1,971.78",
+          "admin_total": "$1,971.78"
+        },
+        "fare_rows": {
+          "Room 1017": "$1,728.30",
+          "Validation nightly": "$143.50",
+          "Validation trip": "$99.98"
+        }
+      }
+    },
+    {
+      "test": "tests/integration/test_pricing.py::test_package_minimum_age_is_evaluated_on_sailing_date[one-day-below-minimum]",
+      "case": "P3-MINAGE-+1",
+      "expected": {
+        "birth": "2006-08-06",
+        "sailing_date": "2027-08-05",
+        "min_age": 21,
+        "eligible": false,
+        "status": 400
+      },
+      "actual": {
+        "status": 400,
+        "purchases": [],
+        "counts_before": {
+          "XAA_TRAVEL_GROUP": 280,
+          "XAA_BOOKING": 560,
+          "XAA_PASSENGER": 1040,
+          "XAA_GUEST": 1040,
+          "XAA_PURCHASE": 3880
+        },
+        "counts_after": {
+          "XAA_TRAVEL_GROUP": 280,
+          "XAA_BOOKING": 560,
+          "XAA_PASSENGER": 1040,
+          "XAA_GUEST": 1040,
+          "XAA_PURCHASE": 3880
+        }
+      }
+    },
+    {
+      "test": "tests/integration/test_pricing.py::test_package_minimum_age_is_evaluated_on_sailing_date[minimum-birthday]",
+      "case": "P3-MINAGE-+0",
+      "expected": {
+        "birth": "2006-08-05",
+        "sailing_date": "2027-08-05",
+        "min_age": 21,
+        "eligible": true,
+        "status": 303
+      },
+      "actual": {
+        "status": 303,
+        "purchases": [
+          {
+            "PACKAGE_ID": 100011,
+            "BOOKING_ID": 100561,
+            "PASSENGER_ID": 101041
+          }
+        ],
+        "counts_before": {
+          "XAA_TRAVEL_GROUP": 280,
+          "XAA_BOOKING": 560,
+          "XAA_PASSENGER": 1040,
+          "XAA_GUEST": 1040,
+          "XAA_PURCHASE": 3880
+        },
+        "counts_after": {
+          "XAA_TRAVEL_GROUP": 281,
+          "XAA_BOOKING": 561,
+          "XAA_PASSENGER": 1041,
+          "XAA_GUEST": 1041,
+          "XAA_PURCHASE": 3881
+        }
+      }
+    },
+    {
+      "test": "tests/integration/test_pricing.py::test_unpaid_package_add_remove_updates_purchase_rows_and_displayed_totals",
+      "case": "P3-ADD-REMOVE",
+      "expected": {
+        "base": "864.15",
+        "package": "49.99",
+        "after_add": "914.14",
+        "after_remove": "864.15"
+      },
+      "actual": {
+        "group": 100281,
+        "initial": {
+          "GROUP_ID": 100281,
+          "TRIP_ID": 100021,
+          "BOOKED_BY": 100002,
+          "ROOMS": 1,
+          "GUESTS": 1,
+          "ROOM_TOTAL": "864.15",
+          "PACKAGE_TOTAL": "0.00",
+          "BILLED": "864.15",
+          "PAID": "0.00"
+        },
+        "after_add": {
+          "GROUP_ID": 100281,
+          "TRIP_ID": 100021,
+          "BOOKED_BY": 100002,
+          "ROOMS": 1,
+          "GUESTS": 1,
+          "ROOM_TOTAL": "864.15",
+          "PACKAGE_TOTAL": "49.99",
+          "BILLED": "914.14",
+          "PAID": "0.00"
+        },
+        "after_remove": {
+          "GROUP_ID": 100281,
+          "TRIP_ID": 100021,
+          "BOOKED_BY": 100002,
+          "ROOMS": 1,
+          "GUESTS": 1,
+          "ROOM_TOTAL": "864.15",
+          "PACKAGE_TOTAL": "0.00",
+          "BILLED": "864.15",
+          "PAID": "0.00"
+        },
+        "add_status": 303,
+        "remove_status": 303,
+        "add_ui": {
+          "passenger_status": 200,
+          "admin_status": 200,
+          "passenger_total": "$914.14",
+          "admin_total": "$914.14"
+        },
+        "remove_ui": {
+          "passenger_status": 200,
+          "admin_status": 200,
+          "passenger_total": "$864.15",
+          "admin_total": "$864.15"
+        }
+      }
+    }
+  ]
+}
