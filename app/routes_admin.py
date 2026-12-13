@@ -290,8 +290,8 @@ async def table_create(request: Request, key: str, user=Depends(require_admin)):
         vals = {f["col"]: _clean_field(f, form.get(f["col"])) for f in fields}
         if key == "payments":
             # inserts go through the stored procedure (locks + balance check)
-            out = db.call_proc("XAA_SP_RECORD_PAYMENT", [vals["GROUP_ID"], vals["AMOUNT"], vals["METHOD"], 0])
-            flash(request, f"Payment #{out[3]} recorded.")
+            payment_id = db.record_payment(vals["GROUP_ID"], vals["AMOUNT"], vals["METHOD"])
+            flash(request, f"Payment #{payment_id} recorded.")
             return redirect(f"/admin/t/{key}")
 
         def work(cur):
@@ -305,6 +305,9 @@ async def table_create(request: Request, key: str, user=Depends(require_admin)):
             return cur.lastrowid
 
         new_id = db.run_with_retry(work)
+    except db.PaymentUnconfirmed as ex:
+        flash(request, str(ex), "err")
+        return redirect(f"/admin/t/payments?f={vals['GROUP_ID']}")
     except Invalid as ex:
         return render(request, "form.html", _form_ctx(request, key, e, dict(form), "new", str(ex)), 400)
     except pymysql.err.MySQLError as ex:

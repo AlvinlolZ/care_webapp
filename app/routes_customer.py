@@ -455,7 +455,11 @@ async def checkout_submit(request: Request, group_id: int, user=Depends(require_
             raise Invalid("Nothing is due on this booking.")
         # The payment is written by a stored procedure that locks the group
         # and re-checks the balance inside the database.
-        _, _, _, pay_id = db.call_proc("XAA_SP_RECORD_PAYMENT", [group_id, amount, method, 0])
+        pay_id = db.record_payment(group_id, amount, method)
+    except db.PaymentUnconfirmed as e:
+        flash(request, str(e), "err")
+        tab = "completed" if d["trip"]["END_TIME"] < datetime.now() else "upcoming"
+        return redirect(f"/trips?tab={tab}&group={group_id}")
     except Invalid as e:
         return render(request, "checkout.html", {"d": d, "methods": queries.PAY_METHODS, "step": 4,
                                                   "error": str(e)}, 400)
