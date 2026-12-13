@@ -1,0 +1,26 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- <venv>/bin/python
+cachedir: .pytest_cache
+rootdir: <checkout>
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 10 items
+
+tests/integration/test_payments.py::test_partial_then_full_payment_persists_across_customer_and_admin PASSED [ 10%]
+tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[0.00-Credit Card-Payment amount must be positive] PASSED [ 20%]
+tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[-1.00-Credit Card-Payment amount must be positive] PASSED [ 30%]
+tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[100.01-Credit Card-Payment is larger than the balance due] PASSED [ 40%]
+tests/integration/test_payments.py::test_invalid_payments_rejected_by_form_and_stored_procedure[10.00-Cash-Unsupported payment method] PASSED [ 50%]
+tests/integration/test_payments.py::test_concurrent_payments_cannot_overpay[1] PASSED [ 60%]
+tests/integration/test_payments.py::test_concurrent_payments_cannot_overpay[2] PASSED [ 70%]
+tests/integration/test_payments.py::test_concurrent_payments_cannot_overpay[3] PASSED [ 80%]
+tests/integration/test_payments.py::test_lowering_bill_below_paid_rolls_back_guest_and_package_edits[paid0] PASSED [ 90%]
+tests/integration/test_payments.py::test_lowering_bill_below_paid_rolls_back_guest_and_package_edits[paid1] PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/integration/test_payments.py::test_partial_then_full_payment_persists_across_customer_and_admin
+  <venv>/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 10 passed, 1 warning in 13.34s ========================
