@@ -1,5 +1,6 @@
 # CARE Cruise – run the web app on your computer
 
+
 This guide takes you from a fresh download to the CARE Cruise website running at **http://localhost:8000**. It takes about 10 minutes.
 
 The website has two parts:
