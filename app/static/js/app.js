@@ -33,8 +33,7 @@ function initSailing(box) {
   var base = "adults=" + box.dataset.adults + "&children=" + box.dataset.children;
   var sel = box.querySelector(".type-row.sel");
   var type = sel ? sel.dataset.typeRow : "";
-  var picked = [];
-  each(box, "a.room.picked", function (r) { picked.push(r.dataset.room); });
+  var picked = box.dataset.rooms ? box.dataset.rooms.split(",") : [];
 
   function render() {
     each(box, "[data-type-row]", function (row) {
@@ -59,10 +58,10 @@ function initSailing(box) {
     });
     box.querySelector("[data-sum-rooms]").textContent = names.length ? names.join(", ") : "No rooms selected";
     var cap = box.querySelector("[data-sum-capacity]");
-    cap.className = beds >= guests ? "ok" : "warn";
+    var ready = picked.length > 0 && beds >= guests && picked.length <= guests;
+    cap.className = ready ? "ok" : "warn";
     cap.textContent = Math.min(beds, guests) + " of " + guests + " guest spaces covered" +
       (picked.length > guests ? " · more rooms than guests" : "");
-    var ready = picked.length > 0 && beds >= guests && picked.length <= guests;
     var go = box.querySelector("[data-continue]");
     go.className = "btn " + (ready ? "btn-primary" : "btn-disabled");
     if (ready) go.removeAttribute("aria-disabled"); else go.setAttribute("aria-disabled", "true");

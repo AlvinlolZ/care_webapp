@@ -34,7 +34,7 @@
     </div>
   </section>
 
-  <div data-sailing data-trip="{{ t.TRIP_ID }}" data-adults="{{ base.adults }}" data-children="{{ base.children }}" data-guests="{{ guests }}">
+  <div data-sailing data-trip="{{ t.TRIP_ID }}" data-adults="{{ base.adults }}" data-children="{{ base.children }}" data-guests="{{ guests }}" data-rooms="{{ base.rooms }}">
   <div class="row-between"><h2>Choose a stateroom type</h2><span class="muted small">Rate per chargeable guest / night by location</span></div>
   {% for g in grid %}
   <div class="card type-row {{ 'sel' if g.TYPE_ID == type_id }}" data-type-row="{{ g.TYPE_ID }}" data-type-name="{{ g.TYPE_NAME }}">
@@ -57,7 +57,7 @@
     <div class="row-between">
       <div><p class="eyebrow">TRIP-SPECIFIC INVENTORY</p>
       <h2>Pick your rooms &middot; <span data-type-title>{% for g in grid if g.TYPE_ID == type_id %}{{ g.TYPE_NAME }}{% endfor %}</span></h2></div>
-      <span class="muted small">Select enough beds for all {{ guests }} guests</span>
+      <span class="muted small">Select enough beds for all {{ guests }} guests, with at most one room per guest.</span>
     </div>
     <div class="room-grid">
       {% for r in all_rooms %}
@@ -82,7 +82,7 @@
     <div>
       <small class="muted">Selected staterooms</small>
       <b data-sum-rooms>{% if selected %}{% for r in selected %}Room {{ r.ROOM_NO }} ({{ r.TYPE_NAME }}){{ ', ' if not loop.last }}{% endfor %}{% else %}No rooms selected{% endif %}</b>
-      <small class="{{ 'ok' if capacity >= guests else 'warn' }}" data-sum-capacity>{{ [capacity, guests]|min }} of {{ guests }} guest spaces covered{% if selected|length > guests %} &middot; more rooms than guests{% endif %}</small>
+      <small class="{{ 'ok' if ready else 'warn' }}" data-sum-capacity>{{ [capacity, guests]|min }} of {{ guests }} guest spaces covered{% if selected|length > guests %} &middot; more rooms than guests{% endif %}</small>
     </div>
     <a class="btn {{ 'btn-primary' if ready else 'btn-disabled' }}" data-continue {{ '' if ready else 'aria-disabled=true' }} href="/book/{{ t.TRIP_ID }}?adults={{ base.adults }}&amp;children={{ base.children }}&amp;rooms={{ base.rooms }}">Continue to review &rsaquo;</a>
   </div>

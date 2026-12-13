@@ -6,6 +6,10 @@
     <div class="brand"><span class="brand-ship" aria-hidden="true">&#9875;</span> care <span>cruise</span></div>
     <h1>{{ title }}</h1>
     <p>{{ message }}</p>
+    {% if rooms_url %}
+    <p><a class="btn btn-primary" href="{{ rooms_url }}">Back to rooms</a></p>
+    {% else %}
     <p><a class="btn btn-primary" href="/">Go to home</a></p>
+    {% endif %}
   </div>
 </main></body></html>
